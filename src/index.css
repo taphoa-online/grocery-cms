@@ -143,3 +143,10 @@
     transform: translateX(300%);
   }
 }
+
+/* Dòng vừa thêm/sửa nháy nền brand-100 một lần rồi về nền vốn có (DESIGN.md 2.6). */
+@keyframes row-flash {
+  from {
+    background-color: var(--color-brand-100);
+  }
+}

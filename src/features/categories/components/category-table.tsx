@@ -9,14 +9,28 @@ import {
 } from "@/components/ui/table"
 import { t } from "@/locales"
 
+import { rowActions } from "../lib/category-actions"
 import { flattenCategoryTree } from "../lib/category-tree"
-import type { CategoryTree } from "../lib/types"
+import type { CategoryTree, TreeSummary } from "../lib/types"
 import { CategoryRow } from "./category-row"
+import type { RowActionHandlers } from "./row-actions-menu"
 
 /**
  * Bảng cây danh mục. Trạng thái thu gọn chỉ giữ trong phiên xem (mặc định mở hết, không lưu — spec Q6).
  */
-export function CategoryTable({ tree }: { tree: CategoryTree }) {
+export function CategoryTable({
+  tree,
+  summary,
+  handlers,
+  flashId,
+  onFlashEnd,
+}: {
+  tree: CategoryTree
+  summary: TreeSummary
+  handlers: RowActionHandlers
+  flashId: number | null
+  onFlashEnd: () => void
+}) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
   const rows = useMemo(
     () => flattenCategoryTree(tree, collapsed),
@@ -45,17 +59,28 @@ export function CategoryTable({ tree }: { tree: CategoryTree }) {
           <TableHead className="hidden text-right md:table-cell">
             {t.categories.columns.updatedAt}
           </TableHead>
+          <TableHead className="w-12">
+            <span className="sr-only">{t.categories.columns.actions}</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((row) => (
-          <CategoryRow
-            key={row.category.id}
-            row={row}
-            now={now}
-            onToggleExpanded={toggle}
-          />
-        ))}
+        {rows.map((row) => {
+          const levelSize =
+            row.parent === null ? tree.length : row.parent.children.length
+          return (
+            <CategoryRow
+              key={row.category.id}
+              row={row}
+              now={now}
+              actions={rowActions(row, levelSize, summary)}
+              handlers={handlers}
+              flash={row.category.id === flashId}
+              onFlashEnd={onFlashEnd}
+              onToggleExpanded={toggle}
+            />
+          )
+        })}
       </TableBody>
     </Table>
   )
