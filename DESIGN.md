@@ -69,8 +69,9 @@ elevation:
 
 # DESIGN.md — Tạp hoá Online
 
-> Trạng thái: **đã duyệt 2026-12-22** (v1.0; các quyết định ở Phần 6). Bước kế tiếp: chuyển token
-> vào `src/index.css` (biến CSS của shadcn) khi làm tính năng quản lý danh mục.
+> Trạng thái: **đã duyệt 2026-12-22** (v1.0; các quyết định ở Phần 6). Token đã chuyển vào code:
+> giá trị ở `src/styles/tokens.css`, class Tailwind ở `src/index.css`, biến thể nút/badge/ô nhập ở
+> `src/components/ui`.
 
 Đối tượng: quản trị viên cửa hàng tạp hoá (thường 1–3 người, dùng máy tính để bàn), mỗi ngày vào
 sắp xếp danh mục, thêm hàng, ẩn hiện. Việc chính của CMS: **sửa đúng, nhanh, không mất dữ liệu khi
@@ -353,9 +354,9 @@ phản hồi thao tác và tắt khi `prefers-reduced-motion`. CMS v1 chỉ làm
 | `--radius` | `0.75rem` (12px) | `md` = 8px, `sm` = 6px; nút ghi đè `rounded-full` |
 | `--font-sans` | `'Inter Variable', system-ui, sans-serif` | |
 | Thêm mới | `--success-*`, `--warning-*`, `--danger-*`, `--info-*`, `--neutral-*` (bg/fg/strong) | Khai báo trong `@theme inline` để dùng `bg-success-bg`… |
-| `.dark` | giữ nguyên, chưa thiết kế | Ngoài phạm vi v1 |
+| `.dark` | đã bỏ | Ngoài phạm vi v1 (Phần 6, quyết định 6) |
 
-Token màu sẽ đặt ở một file riêng (đề xuất `src/styles/brand-tokens.css`) để storefront sao chép
+Token đặt ở file riêng `src/styles/tokens.css` (lớp primitive → semantic) để storefront sao chép
 hoặc dùng chung qua gói sau này.
 
 ---
@@ -385,7 +386,7 @@ hoặc dùng chung qua gói sau này.
 | `parentOptions(tree, editingId)` | → lựa chọn cha kèm `disabled` + lý do | loại chính nó; gốc đủ 50 con; danh mục đang có con → khoá trường |
 | `utf16Length(normalized)` + `normalizeName(s)` | đếm ký tự giống backend (NFC, cắt/gộp khoảng trắng) | emoji ngoài BMP = 2; tổ hợp dấu NFD → NFC; chuỗi rỗng; toàn khoảng trắng; đúng 100/101 |
 
-> Repo **chưa có công cụ test** (không có vitest/jest trong `package.json`). Cần anh/chị duyệt trước khi cài.
+> Công cụ test đã có: Vitest + Testing Library + MSW (xem `CLAUDE.md`).
 
 ---
 
