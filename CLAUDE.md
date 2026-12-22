@@ -32,8 +32,9 @@ src/
   components/
     ui/           component shadcn đã chỉnh theo DESIGN.md (button, badge, input, label)
     layout/       AppShell (thanh bên + main), PageHeader
-    patterns/     khối dùng lại giữa các màn hình (EmptyState…)
-  features/<f>/   mỗi tính năng: api/ (gọi API + query key), components/, lib/ (hàm pure), pages/
+    patterns/     khối dùng lại giữa các màn hình (EmptyState, InlineBanner, TopProgress, notify…)
+  features/<f>/   mỗi tính năng: api/ (gọi API + query key), components/, lib/ (hàm pure), pages/,
+                  test/ (fixture + render trang + máy chủ MSW giả của tính năng; vd. categories/test/)
   pages/          trang không thuộc tính năng nào (Tổng quan, 404, trang lỗi)
   lib/            api/ (axios, interceptor, ApiError), env/, utils.ts (cn), error-message.ts
   locales/        vi.ts — toàn bộ chữ hiển thị
@@ -70,6 +71,11 @@ src/
   `import { t } from "@/locales"`; câu có biến viết dạng hàm. ESLint chặn chuỗi có dấu tiếng Việt ngoài
   `src/locales` (trừ test và dữ liệu giả); chữ không dấu thì review bắt. Test lấy chữ từ `t` để sửa câu
   không làm vỡ test. Thời gian hiển thị giờ Việt Nam (API trả UTC).
+- **Thông báo**: toast gọi `notify.*` (`src/components/patterns/notify.ts`), không gọi `sonner` trực tiếp.
+- **Kéo thả**: chỉ `src/features/categories/components/sortable-level.tsx` được import `@dnd-kit/*` (ESLint
+  chặn nơi khác); thứ tự mới tính bằng hàm pure, không dùng helper `move` của thư viện.
+- **Vùng bấm** (DESIGN.md 2.10): nút icon 24px thêm `hit-area-24` (≥ 32px chuột, ≥ 44px cảm ứng, không đổi
+  bố cục); nút `size="icon"` tự lên 44px khi `pointer: coarse`.
 - **Bảo mật**: không secret trong code hay `VITE_*` (lộ ra trình duyệt); không `dangerouslySetInnerHTML`
   với dữ liệu API; interceptor không log header/body.
 - **Git**: mọi thay đổi vào `main` qua PR, chỉ Rebase and merge → mỗi commit phải build/lint/test xanh
@@ -95,5 +101,20 @@ Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặ
 - jsdom áp CORS như trình duyệt: trang test đặt cùng origin với API giả (`http://api.test`, xem
   `vite.config.ts`). Production nếu API khác domain với CMS → backend phải cho phép CORS kèm header
   `X-Request-Id` (backend hiện chưa cấu hình CORS).
-- `axios` ghim đúng bản (không `^`); nâng bản thì kiểm changelog và `npm audit signatures`.
+- `axios` ghim đúng bản (không `^`); nâng bản thì kiểm changelog và `npm audit signatures`. Cũng ghim:
+  `@dnd-kit/react`, `@dnd-kit/dom` (bản 0.x, API còn đổi), `sonner`.
+- Prettier chỉ định dạng `**/*.{ts,tsx}`: không chạy `prettier --write` lên file `.js` (vd.
+  `eslint.config.js` dùng nháy đơn) — sẽ đổi kiểu cả file.
+- sonner giữ toast trong store toàn cục và phát lại cho `Toaster` mới → `src/test/setup.ts` gọi
+  `toast.dismiss()` sau mỗi test.
+- Radix modal (sheet, dialog) mở: nội dung phía sau bị `aria-hidden` → test tìm phần tử sau modal với
+  `{ hidden: true }`; `body` bị `pointer-events: none` → toast có `pointerEvents: auto` và sheet bỏ qua
+  tương tác trong `[data-sonner-toaster]`, nếu không nút "Thử lại" trên toast không bấm được.
+- jsdom thiếu `ResizeObserver` (Radix Switch cần) → stub trong `src/test/setup.ts`.
+- TanStack Query: callback truyền vào `mutate(vars, { onSuccess })` chỉ chạy cho lượt gọi cuối → thao tác
+  có thể gọi chồng (ẩn/hiện, sắp xếp, xoá) dùng `mutateAsync().then(...)`.
+- Test chờ trạng thái "đang gửi": giữ phản hồi MSW bằng promise do test thả (vd. `holdOrder`), không dùng
+  `delay` ngắn — chạy cả bộ máy bận sẽ đua.
+- Bảng 500 dòng kéo được: jsdom dựng mất vài giây → test đó nâng `timeout`; hiệu năng thật (SC-002) đo
+  trên Chrome (Performance, CPU 4× chậm), không suy từ thời gian test.
 - Chạy chuỗi kiểm tra bằng `&&`, không dùng `;` — lỗi ở giữa phải dừng trước khi commit.
