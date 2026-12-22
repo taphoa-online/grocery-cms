@@ -26,3 +26,12 @@ Mở http://localhost:5173
 | Format code | `npm run format` |
 | Build production | `npm run build` |
 | Thêm component shadcn | `npx shadcn@latest add <tên>` (vd `table`, `dialog`) |
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [`DESIGN.md`](DESIGN.md) | Hệ thiết kế đã duyệt: màu, chữ, thành phần, trạng thái, cách hiển thị lỗi API |
+| [`CLAUDE.md`](CLAUDE.md) | Quy ước dự án (hàm pure + test, lỗi API, thiết kế, git) |
+| `../grocery-backend/docs/api/` | Hợp đồng API của từng tính năng |
+| [`docs/design-ref/`](docs/design-ref/) | Tài liệu tham khảo bên ngoài — không phải thiết kế của dự án |
