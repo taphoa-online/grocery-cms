@@ -12,7 +12,7 @@ của `grocery-backend` (repo cạnh bên: `../grocery-backend`). Repo **public*
 | Chạy dev | `npm run dev` → http://localhost:5173 |
 | Lint / type / build | `npm run lint` · `npm run typecheck` · `npm run build` |
 | Thêm component shadcn | `npx shadcn@latest add <tên>` |
-| Test | **chưa có** — công cụ test phải được duyệt trước khi cài |
+| Test | `npm test` (chạy một lần) · `npm run test:watch` (chạy lại khi sửa) · một file: `npx vitest run <đường-dẫn>` |
 
 Backend cho dev chạy ở cửa sổ `grocery-backend`: `docker compose up -d` rồi
 `mise exec -- ./mvnw spring-boot:run` (http://localhost:8080).
@@ -26,8 +26,9 @@ Backend cho dev chạy ở cửa sổ `grocery-backend`: `docker compose up -d` 
 ## Cấu trúc
 
 - `src/components/ui/` — component shadcn (sinh bằng CLI, hạn chế sửa tay).
-- `src/lib/` — tiện ích dùng chung. Hàm pure của tính năng đặt cạnh tính năng, mỗi file có test
-  cùng tên (quy ước chi tiết chốt khi có công cụ test).
+- `src/lib/` — tiện ích dùng chung. Hàm pure của tính năng đặt cạnh tính năng; test đặt cạnh file,
+  cùng tên đuôi `.test.ts(x)` (vd. `map-problem.ts` → `map-problem.test.ts`).
+- `src/test/` — cấu hình test dùng chung (`setup.ts`: matcher jest-dom, dọn DOM sau mỗi test).
 - Alias `@/` → `src/`.
 
 ## Quy ước bắt buộc
@@ -50,5 +51,9 @@ Backend cho dev chạy ở cửa sổ `grocery-backend`: `docker compose up -d` 
 Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặc có sự cố, thêm một dòng.
 
 - Spec Kit (`.specify/`, `.claude/`, `specs/`) để cục bộ, đã `.gitignore` — giống `grocery-backend`.
+- Test: Vitest + jsdom + Testing Library + jest-dom; giả lập API bằng MSW (`msw`) — không mock `fetch` tay.
+  Import `describe/it/expect/vi` từ `vitest` (không bật globals). Tìm phần tử theo vai trò/nhãn
+  (`getByRole`), không theo class CSS.
+- Node theo `.nvmrc` (24): cài gói bằng Node khác có thể làm lệch `package-lock.json`.
 - Font: dùng Inter (subset `latin` + `vietnamese`) theo `DESIGN.md`, thay Geist mặc định của shadcn.
   Kiểm tra hiển thị dấu chồng (ễ, ậ, ượ) khi đổi font hoặc bật tính năng OpenType.
