@@ -12,7 +12,12 @@ import { cn } from "@/lib/utils"
 import { t } from "@/locales"
 
 import { CHILD_WARNING_AT, MAX_CHILDREN } from "../lib/limits"
-import type { CategoryRow as Row, DisplayVisibility } from "../lib/types"
+import type {
+  CategoryRow as Row,
+  DisplayVisibility,
+  RowActions,
+} from "../lib/types"
+import { RowActionsMenu, type RowActionHandlers } from "./row-actions-menu"
 
 const BADGE_TONE: Record<DisplayVisibility, "success" | "neutral" | "warning"> =
   {
@@ -82,10 +87,19 @@ function UpdatedAt({ iso, now }: { iso: string; now: Date }) {
 export function CategoryRow({
   row,
   now,
+  actions,
+  handlers,
+  flash,
+  onFlashEnd,
   onToggleExpanded,
 }: {
   row: Row
   now: Date
+  actions: RowActions
+  handlers: RowActionHandlers
+  /** Nháy nền brand-100 một lần (600ms) sau khi thêm/sửa — tắt khi giảm chuyển động. */
+  flash: boolean
+  onFlashEnd: () => void
   onToggleExpanded: (id: number) => void
 }) {
   const { category } = row
@@ -95,7 +109,12 @@ export function CategoryRow({
   return (
     <TableRow
       data-depth={row.depth}
-      className={cn(isRoot && "bg-brand-50 hover:bg-brand-100")}
+      data-flash={flash || undefined}
+      onAnimationEnd={flash ? onFlashEnd : undefined}
+      className={cn(
+        isRoot && "bg-brand-50 hover:bg-brand-100",
+        flash && "animate-[row-flash_600ms_ease-out] motion-reduce:animate-none"
+      )}
     >
       <TableCell className="relative">
         {isRoot ? (
@@ -148,6 +167,13 @@ export function CategoryRow({
       </TableCell>
       <TableCell className="hidden text-right md:table-cell">
         <UpdatedAt iso={category.updatedAt} now={now} />
+      </TableCell>
+      <TableCell className="w-12 text-right">
+        <RowActionsMenu
+          category={category}
+          actions={actions}
+          handlers={handlers}
+        />
       </TableCell>
     </TableRow>
   )

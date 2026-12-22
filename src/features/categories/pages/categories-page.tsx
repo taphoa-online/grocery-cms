@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { PlusIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/layout/page-header"
@@ -7,16 +7,67 @@ import { InlineBanner } from "@/components/patterns/inline-banner"
 import { notify } from "@/components/patterns/notify"
 import { TopProgress } from "@/components/patterns/top-progress"
 import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { isApiError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 
 import { useCategoryTree } from "../api/use-category-tree"
+import { CategoryFormSheet } from "../components/category-form-sheet"
 import { CategoryTable } from "../components/category-table"
 import { CategoryTableSkeleton } from "../components/category-table-skeleton"
+import type { RowActionHandlers } from "../components/row-actions-menu"
 import { summarizeTree } from "../lib/category-tree"
 import { MAX_TOTAL } from "../lib/limits"
+import type { FormMode } from "../lib/types"
 
 const traceIdOf = (error: unknown) => (isApiError(error) ? error.traceId : null)
+
+type SheetState = {
+  /** Đổi mỗi lần mở để form khởi tạo lại từ đầu. */
+  key: number
+  mode: Extract<FormMode, { kind: "create" }>
+}
+
+/**
+ * Nút "Thêm danh mục" đầu trang. Đủ 500 thì khoá bằng `aria-disabled` (không dùng `disabled`) để vẫn focus,
+ * hover được và đọc được lý do.
+ */
+function AddCategoryButton({
+  atLimit,
+  onClick,
+}: {
+  atLimit: boolean
+  onClick: () => void
+}) {
+  const reasonId = useId()
+  const button = (
+    <Button
+      aria-disabled={atLimit || undefined}
+      aria-describedby={atLimit ? reasonId : undefined}
+      onClick={atLimit ? undefined : onClick}
+      className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+    >
+      <PlusIcon aria-hidden />
+      {t.categories.add}
+    </Button>
+  )
+  if (!atLimit) return button
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent>{t.categories.addDisabledTotalLimit}</TooltipContent>
+      </Tooltip>
+      <span id={reasonId} className="sr-only">
+        {t.categories.addDisabledTotalLimit}
+      </span>
+    </>
+  )
+}
 
 /** Trang /categories: cây danh mục 2 cấp và 6 trạng thái (contracts/ui-states.md mục 5). */
 export function CategoriesPage() {
@@ -24,6 +75,22 @@ export function CategoriesPage() {
   const { data, error, isPending, isFetching, refetch, errorUpdatedAt } = query
   const hasData = data !== undefined
   const summary = hasData ? summarizeTree(data) : null
+
+  const [sheet, setSheet] = useState<SheetState | null>(null)
+  const [flashId, setFlashId] = useState<number | null>(null)
+  const sheetKey = useRef(0)
+
+  const openCreate = (presetParentId: number | null) => {
+    sheetKey.current += 1
+    setSheet({
+      key: sheetKey.current,
+      mode: { kind: "create", presetParentId },
+    })
+  }
+
+  const handlers: RowActionHandlers = {
+    onAddChild: (category) => openCreate(category.id),
+  }
 
   // Tải lại nền lỗi nhưng còn dữ liệu cũ: giữ bảng, báo bằng toast (không thay bảng).
   useEffect(() => {
@@ -44,6 +111,14 @@ export function CategoriesPage() {
           summary
             ? t.categories.summary(summary.total, MAX_TOTAL, summary.hidden)
             : undefined
+        }
+        actions={
+          summary && summary.total > 0 ? (
+            <AddCategoryButton
+              atLimit={summary.atTotalLimit}
+              onClick={() => openCreate(null)}
+            />
+          ) : undefined
         }
       />
 
@@ -69,7 +144,7 @@ export function CategoriesPage() {
           title={t.categories.emptyTitle}
           description={t.categories.emptyDescription}
           action={
-            <Button>
+            <Button onClick={() => openCreate(null)}>
               <PlusIcon aria-hidden />
               {t.categories.add}
             </Button>
@@ -80,8 +155,27 @@ export function CategoriesPage() {
           <div className="h-0.5">
             <TopProgress active={isFetching} />
           </div>
-          <CategoryTable tree={data} />
+          <CategoryTable
+            tree={data}
+            summary={summary ?? { total: 0, hidden: 0, atTotalLimit: false }}
+            handlers={handlers}
+            flashId={flashId}
+            onFlashEnd={() => setFlashId(null)}
+          />
         </div>
+      )}
+
+      {sheet && (
+        <CategoryFormSheet
+          key={sheet.key}
+          mode={sheet.mode}
+          tree={data ?? []}
+          onClose={() => setSheet(null)}
+          onSaved={(id) => {
+            setSheet(null)
+            setFlashId(id)
+          }}
+        />
       )}
     </>
   )

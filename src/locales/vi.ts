@@ -60,6 +60,59 @@ export const vi = {
     hiddenByParentHint: (parentName: string) =>
       `Khách không thấy vì ${parentName} đang ẩn`,
 
+    addDisabledTotalLimit: "Đã đủ 500 danh mục. Xoá bớt để thêm mới.",
+    added: "Đã thêm danh mục",
+
+    /** Lý do mục bị khoá (DisabledReason). */
+    disabledReasons: {
+      firstInLevel: "Đã ở đầu danh sách",
+      lastInLevel: "Đã ở cuối danh sách",
+      onlyInLevel: "Chỉ có một danh mục ở cấp này",
+      parentFull: "Đã đủ 50 danh mục con",
+      hasChildren: "Còn danh mục con bên trong",
+      totalLimit: "Đã đủ 500 danh mục",
+      isSelf: "Không chọn chính danh mục này",
+    },
+
+    menu: {
+      trigger: (name: string) => `Thao tác cho ${name}`,
+      edit: "Sửa",
+      addChild: "Thêm danh mục con",
+    },
+
+    form: {
+      titleCreate: "Thêm danh mục",
+      titleCreateChild: "Thêm danh mục con",
+      description:
+        "Đường dẫn được tạo tự động từ tên. Danh mục mới hiện với khách ngay sau khi thêm.",
+      name: "Tên",
+      descriptionField: "Mô tả",
+      descriptionHint: "Không bắt buộc. Có thể xuống dòng.",
+      parent: "Danh mục cha",
+      parentNone: "Không có (danh mục gốc)",
+      parentHint: "Chỉ danh mục gốc mới chứa được danh mục con.",
+      parentFullOption: (name: string, max: number) => `${name} (đã đủ ${max})`,
+      counter: (count: number, max: number) => `${count}/${max}`,
+      counterLabel: (count: number, max: number) =>
+        `Đã nhập ${count} trên tối đa ${max} ký tự`,
+      save: "Lưu",
+      saving: "Đang lưu…",
+      fieldErrors: {
+        required: "Nhập tên danh mục.",
+        tooLong: (max: number) => `Tối đa ${max} ký tự. Rút gọn để lưu.`,
+        duplicated: "Tên này đã có ở một danh mục khác. Đổi tên để tiếp tục.",
+        parentNotFound: "Danh mục cha này không còn nữa. Chọn danh mục khác.",
+        invalidParent: "Chỉ chọn được danh mục gốc làm danh mục cha.",
+        server: "Giá trị chưa hợp lệ.",
+      },
+      discard: {
+        title: "Bỏ thay đổi chưa lưu?",
+        description: "Những gì vừa nhập trong khung này sẽ mất.",
+        keep: "Tiếp tục sửa",
+        confirm: "Bỏ thay đổi",
+      },
+    },
+
     columns: {
       name: "Tên",
       slug: "Đường dẫn",
