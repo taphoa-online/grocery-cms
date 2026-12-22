@@ -24,7 +24,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Toaster } from "@/components/ui/sonner"
 import { t } from "@/locales"
+import { toast } from "sonner"
 
 describe("Sheet", () => {
   it("mở thành dialog có tiêu đề, nút đóng có nhãn tiếng Việt và trả focus về nút mở", async () => {
@@ -50,6 +52,33 @@ describe("Sheet", () => {
     )
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Mở" })).toHaveFocus()
+  })
+})
+
+describe("Sheet và toast", () => {
+  it("bấm nút trên toast không đóng sheet", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Sheet defaultOpen>
+          <SheetContent>
+            <SheetTitle>Sửa danh mục</SheetTitle>
+            <SheetDescription>Mô tả</SheetDescription>
+          </SheetContent>
+        </Sheet>
+        <Toaster />
+      </>
+    )
+    let clicked = false
+    toast.error("Lỗi", {
+      action: { label: "Thử lại", onClick: () => (clicked = true) },
+    })
+
+    await user.click(await screen.findByRole("button", { name: "Thử lại" }))
+    expect(clicked).toBe(true)
+    expect(
+      screen.getByRole("dialog", { name: "Sửa danh mục" })
+    ).toBeInTheDocument()
   })
 })
 
