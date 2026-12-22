@@ -10,6 +10,19 @@ export const vi = {
     name: "Tạp hoá CMS",
   },
 
+  /** Chữ dùng chung của component nền (src/components/ui, src/components/patterns). */
+  common: {
+    close: "Đóng",
+    cancel: "Huỷ",
+    retry: "Thử lại",
+    notifications: "Thông báo",
+    copy: "Sao chép",
+    copied: "Đã sao chép",
+    loading: "Đang tải",
+    traceId: (id: string) => `Mã tra cứu: ${id}`,
+    copyTraceId: "Sao chép mã tra cứu",
+  },
+
   nav: {
     label: "Điều hướng chính",
     skipToContent: "Bỏ qua tới nội dung",
