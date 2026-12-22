@@ -19,6 +19,8 @@ export type RowActionHandlers = {
   onToggleVisibility: (category: AdminCategory, next: boolean) => void
   /** "Chuyển lên"/"Chuyển xuống": cùng đường lưu với kéo thả. */
   onMove: (category: AdminCategory, direction: "up" | "down") => void
+  /** Mở hộp xác nhận xoá. */
+  onRemove: (category: AdminCategory) => void
 }
 
 const reasonOf = (state: ActionState) =>
@@ -37,7 +39,7 @@ export function RowActionsMenu({
   actions: RowActions
   handlers: RowActionHandlers
 }) {
-  const { edit, addChild, moveUp, moveDown, toggleVisibility } = actions
+  const { edit, addChild, moveUp, moveDown, toggleVisibility, remove } = actions
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -97,6 +99,17 @@ export function RowActionsMenu({
             {toggleVisibility.next
               ? t.categories.menu.show
               : t.categories.menu.hide}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            tone="danger"
+            disabled={!remove.enabled}
+            reason={reasonOf(remove)}
+            onSelect={() => handlers.onRemove(category)}
+          >
+            {t.categories.menu.remove}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

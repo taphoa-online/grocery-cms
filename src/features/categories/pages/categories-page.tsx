@@ -22,6 +22,7 @@ import { useCategoryTree } from "../api/use-category-tree"
 import { CategoryFormSheet } from "../components/category-form-sheet"
 import { CategoryTable } from "../components/category-table"
 import { CategoryTableSkeleton } from "../components/category-table-skeleton"
+import { DeleteCategoryDialog } from "../components/delete-category-dialog"
 import { HideCategoryDialog } from "../components/hide-category-dialog"
 import type { RowActionHandlers } from "../components/row-actions-menu"
 import { needsHideConfirmation } from "../lib/category-actions"
@@ -91,6 +92,7 @@ export function CategoriesPage() {
     visibleChildCount: number
   } | null>(null)
   const toggleVisibility = useToggleVisibility(setFlashId)
+  const [removing, setRemoving] = useState<AdminCategory | null>(null)
   // Câu "Đã chuyển … lên vị trí n trong …" cho trình đọc màn hình (DESIGN.md 2.5).
   const [announcement, setAnnouncement] = useState("")
   const reorder = useReorder(setAnnouncement)
@@ -128,6 +130,7 @@ export function CategoriesPage() {
       else toggleVisibility(category, next)
     },
     onMove: (category, direction) => reorder.moveStep(category.id, direction),
+    onRemove: setRemoving,
   }
 
   // Tải lại nền lỗi nhưng còn dữ liệu cũ: giữ bảng, báo bằng toast (không thay bảng).
@@ -218,6 +221,14 @@ export function CategoriesPage() {
             setHideAsk(null)
             toggleVisibility(hideAsk.category, false)
           }}
+        />
+      )}
+
+      {removing && (
+        <DeleteCategoryDialog
+          key={removing.id}
+          category={removing}
+          onClose={() => setRemoving(null)}
         />
       )}
 

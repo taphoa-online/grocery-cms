@@ -43,8 +43,8 @@ export function locate(tree: AdminCategory[], id: number) {
 /**
  * Máy chủ giả có trạng thái, làm như backend: GET cây / chi tiết; POST thêm vào cuối cấp; PUT kiểm
  * `version` (lệch → 409), đổi cha thì chuyển xuống cuối cấp mới, tăng version; PUT /order kiểm đủ id của
- * cấp (lệch → 422, cha không còn → 404) rồi đổi thứ tự. `onPost`/`onPut`/`onOrder` trả Response để giả
- * lỗi; không trả thì làm thật.
+ * cấp (lệch → 422, cha không còn → 404) rồi đổi thứ tự; DELETE còn con → 409 IN_USE, không có → 404.
+ * `onPost`/`onPut`/`onOrder`/`onDelete` trả Response để giả lỗi; không trả thì làm thật.
  */
 export function fakeCategoryServer(
   initial: AdminCategory[],
@@ -52,6 +52,7 @@ export function fakeCategoryServer(
     onPost?: (body: Body) => Response | undefined
     onPut?: (id: number, body: Body) => Response | undefined
     onOrder?: (body: Body) => Response | undefined
+    onDelete?: (id: number) => Response | undefined
     /** Giữ POST lại một lúc (thử bấm lưu lần hai khi đang chờ). */
     postDelayMs?: number
     /** Giữ PUT /order lại một lúc (thấy chỉ báo đang lưu, thả liên tiếp khi lượt trước chưa xong). */
@@ -66,6 +67,7 @@ export function fakeCategoryServer(
     posts: [] as Body[],
     puts: [] as Array<{ id: number; body: Body }>,
     orders: [] as Body[],
+    deletes: [] as number[],
     nextId: 1000,
   }
   server.use(
@@ -135,6 +137,18 @@ export function fakeCategoryServer(
         target?.push(updated)
       }
       return HttpResponse.json(updated)
+    }),
+    http.delete(`${TREE_URL}/:id`, ({ params }) => {
+      const id = Number(params.id)
+      state.deletes.push(id)
+      const failure = options.onDelete?.(id)
+      if (failure) return failure
+      const found = locate(state.tree, id)
+      if (!found) return problem(404, "CATEGORY_NOT_FOUND", "trace-404")
+      if (found.node.children.length > 0)
+        return problem(409, "CATEGORY_IN_USE", "trace-in-use")
+      found.level.splice(found.level.indexOf(found.node), 1)
+      return new HttpResponse(null, { status: 204 })
     }),
     http.post(TREE_URL, async ({ request }) => {
       const body = (await request.json()) as Body

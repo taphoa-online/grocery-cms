@@ -82,6 +82,7 @@ export const vi = {
       show: "Hiện với khách",
       moveUp: "Chuyển lên",
       moveDown: "Chuyển xuống",
+      remove: "Xoá",
     },
 
     /** Sắp xếp (DESIGN.md 2.5): tay nắm, thông báo cho trình đọc màn hình. */
@@ -98,6 +99,15 @@ export const vi = {
         `Đã chuyển ${name} lên vị trí ${position} trong ${level}.`,
       movedDown: (name: string, position: number, level: string) =>
         `Đã chuyển ${name} xuống vị trí ${position} trong ${level}.`,
+    },
+
+    /** Xoá (DESIGN.md 2.8). */
+    remove: {
+      confirmTitle: (name: string) => `Xoá danh mục ${name}?`,
+      confirmDescription: "Xoá vĩnh viễn, không khôi phục được.",
+      confirm: "Xoá danh mục",
+      deleting: "Đang xoá…",
+      deleted: "Đã xoá danh mục",
     },
 
     /** Ẩn / hiện (DESIGN.md 2.6, 2.7). */
