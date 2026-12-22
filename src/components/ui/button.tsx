@@ -27,7 +27,8 @@ const buttonVariants = cva(
       size: {
         md: "h-9 px-4",
         sm: "h-8 px-3",
-        icon: "size-8 rounded-md",
+        // 32px với chuột, 44px trên cảm ứng (DESIGN.md 2.10).
+        icon: "size-8 rounded-md pointer-coarse:size-11",
       },
     },
     defaultVariants: {

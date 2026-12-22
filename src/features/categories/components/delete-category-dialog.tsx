@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
 
+import { MAIN_CONTENT_ID } from "@/components/layout/app-shell"
 import { InlineBanner } from "@/components/patterns/inline-banner"
 import { notify } from "@/components/patterns/notify"
 import {
@@ -39,6 +40,7 @@ export function DeleteCategoryDialog({
   const queryClient = useQueryClient()
   const remove = useRemoveCategory()
   const [banner, setBanner] = useState<Banner | null>(null)
+  const deleted = useRef(false)
   const locked = banner?.messageKey === "inUse"
   const texts = t.categories.remove
 
@@ -46,6 +48,7 @@ export function DeleteCategoryDialog({
     if (remove.isPending || locked) return
     remove.mutateAsync(category.id).then(
       () => {
+        deleted.current = true
         notify.success(texts.deleted)
         onClose()
       },
@@ -86,7 +89,14 @@ export function DeleteCategoryDialog({
         if (!open && !remove.isPending) onClose()
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          // Nút ⋯ của dòng vừa xoá không còn để trả focus về: đưa về vùng nội dung thay vì rơi ra body.
+          if (!deleted.current) return
+          event.preventDefault()
+          document.getElementById(MAIN_CONTENT_ID)?.focus()
+        }}
+      >
         <AlertDialogTitle>{texts.confirmTitle(category.name)}</AlertDialogTitle>
         <AlertDialogDescription>
           {texts.confirmDescription}

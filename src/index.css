@@ -150,3 +150,21 @@
     background-color: var(--color-brand-100);
   }
 }
+
+/*
+ * Nới vùng bấm của nút icon 24px mà không đổi bố cục (DESIGN.md 2.10): ≥ 32px với chuột, ≥ 44px trên cảm
+ * ứng. Chỉ dùng cho nút 24px; nút cạnh nhau cần cách ≥ 8px để vùng bấm không chồng lên nhau.
+ */
+@utility hit-area-24 {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  @media (pointer: coarse) {
+    &::after {
+      inset: -10px;
+    }
+  }
+}

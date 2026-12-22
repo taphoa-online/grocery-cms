@@ -24,6 +24,9 @@ const NAV_ITEMS: NavItem[] = [
   { to: paths.categories, label: t.nav.categories, icon: FolderTree },
 ]
 
+/** Vùng nội dung chính: đích của "Bỏ qua tới nội dung" và nơi nhận focus khi phần tử đang focus biến mất. */
+export const MAIN_CONTENT_ID = "main"
+
 /**
  * Khung trang CMS (DESIGN.md 2.2): thanh bên 240px (dưới 1024px thu thành icon), nội dung căn trái
  * rộng tối đa 1200px, đệm 32px. Mục đang chọn: nền brand-50, chữ brand-800, vạch trái 3px brand-600.
@@ -33,7 +36,7 @@ export function AppShell() {
     <TooltipProvider>
       <div className="flex min-h-svh bg-canvas text-ink">
         <a
-          href="#main"
+          href={`#${MAIN_CONTENT_ID}`}
           className="sr-only rounded-md bg-canvas px-3 py-2 text-body-strong text-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:outline-2 focus:outline-ring"
         >
           {t.nav.skipToContent}
@@ -64,7 +67,7 @@ export function AppShell() {
         </aside>
 
         <main
-          id="main"
+          id={MAIN_CONTENT_ID}
           tabIndex={-1}
           className="min-w-0 flex-1 px-8 py-8 outline-none"
         >

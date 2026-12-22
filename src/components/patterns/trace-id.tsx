@@ -27,7 +27,7 @@ export function TraceId({ id }: { id: string | null }) {
       <Button
         variant="ghost"
         size="icon"
-        className="size-6"
+        className="hit-area-24 size-6 pointer-coarse:size-6"
         onClick={copy}
         aria-label={copied ? t.common.copied : t.common.copyTraceId}
       >
