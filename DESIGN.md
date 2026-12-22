@@ -128,7 +128,8 @@ Success trùng họ màu với thương hiệu — chủ ý: "đang bán đượ
 
 - Gói: `@fontsource-variable/inter` (thay `@fontsource-variable/geist` mặc định của shadcn — Geist
   cũng có subset tiếng Việt, nhưng chọn Inter để lõi thương hiệu dùng chung với storefront và khớp tài
-  liệu tham khảo). Chỉ nạp subset `latin` + `vietnamese`. Cần cài gói khi triển khai.
+  liệu tham khảo). CSS của gói khai báo `unicode-range` nên trình duyệt chỉ tải subset trang thật sự
+  dùng (giao diện tiếng Việt: `latin` + `vietnamese`). Đã cài; `src/index.css` dùng `'Inter Variable'`.
 - Một họ chữ cho mọi vai trò; phân cấp bằng cỡ và độ đậm (420 / 450 / 550 / 600), không thêm họ chữ thứ hai.
 - **Không bật `ss03`** như Shopify: chưa kiểm chứng với dấu chồng (ễ, ậ, ượ). Chỉ bật
   `font-feature-settings: "tnum"` cho cột số (thứ tự, số đếm, thời gian) để số thẳng hàng.

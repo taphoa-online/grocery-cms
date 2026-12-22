@@ -21,6 +21,7 @@ Mở http://localhost:5173
 
 | Việc | Lệnh |
 |---|---|
+| Chạy test | `npm test` (hoặc `npm run test:watch`) |
 | Kiểm tra lint | `npm run lint` |
 | Kiểm tra type | `npm run typecheck` |
 | Format code | `npm run format` |
