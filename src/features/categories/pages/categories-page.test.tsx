@@ -29,12 +29,12 @@ function renderPage() {
 const table = () =>
   screen.findByRole("table", { name: t.categories.tableLabel })
 
-/** Tên ở ô đầu của mỗi dòng thân bảng. */
+/** Tên ở ô thứ hai của mỗi dòng thân bảng (ô đầu là tay nắm kéo). */
 async function rowNames() {
   const rows = within(await table())
     .getAllByRole("row")
     .slice(1)
-  return rows.map((r) => within(r).getAllByRole("cell")[0].textContent)
+  return rows.map((r) => within(r).getAllByRole("cell")[1].textContent)
 }
 
 function rowOf(name: string) {

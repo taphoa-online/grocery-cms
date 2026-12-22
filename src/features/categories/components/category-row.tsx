@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon, GripVerticalIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -107,6 +107,32 @@ function NameButton({
   )
 }
 
+/** Cột tay nắm chỉ có ở màn hình ≥ 768px với chuột/bút (research R8); nơi khác sắp xếp bằng menu dòng. */
+export const HANDLE_COLUMN = "hidden w-8 pr-0 md:pointer-fine:table-cell"
+
+/** Tay nắm ⠿ (DESIGN.md 2.5): chỉ tay nắm bắt đầu kéo; Space nhấc, ↑/↓ di chuyển, Space thả, Esc huỷ. */
+function DragHandle({
+  name,
+  handleRef,
+  disabled,
+}: {
+  name: string
+  handleRef: (element: Element | null) => void
+  disabled: boolean
+}) {
+  return (
+    <button
+      ref={handleRef}
+      type="button"
+      disabled={disabled}
+      aria-label={t.categories.reorder.handle(name)}
+      className="inline-flex size-6 cursor-grab touch-none items-center justify-center rounded-sm text-ink-2 outline-none hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+    >
+      <GripVerticalIcon aria-hidden className="size-4" />
+    </button>
+  )
+}
+
 /** Một dòng của cây danh mục (DESIGN.md 2.4, 2.5). */
 export function CategoryRow({
   row,
@@ -117,6 +143,10 @@ export function CategoryRow({
   active,
   onFlashEnd,
   onToggleExpanded,
+  rowRef,
+  handleRef,
+  dragDisabled,
+  dragging,
 }: {
   row: Row
   now: Date
@@ -128,6 +158,12 @@ export function CategoryRow({
   active: boolean
   onFlashEnd: () => void
   onToggleExpanded: (id: number) => void
+  /** Dòng con: chính dòng là phần tử kéo. Dòng gốc: phần tử kéo là cả nhóm (tbody), không truyền. */
+  rowRef?: (element: Element | null) => void
+  handleRef: (element: Element | null) => void
+  /** Cấp chỉ có 1 danh mục: không kéo được. */
+  dragDisabled: boolean
+  dragging: boolean
 }) {
   const { category } = row
   const isRoot = row.depth === 0
@@ -135,16 +171,26 @@ export function CategoryRow({
 
   return (
     <TableRow
+      ref={rowRef}
       data-depth={row.depth}
       data-flash={flash || undefined}
+      data-dragging={dragging || undefined}
       aria-current={active || undefined}
       onAnimationEnd={flash ? onFlashEnd : undefined}
       className={cn(
         isRoot && "bg-brand-50 hover:bg-brand-100",
         active && "bg-brand-100",
+        dragging && "opacity-60",
         flash && "animate-[row-flash_600ms_ease-out] motion-reduce:animate-none"
       )}
     >
+      <TableCell className={HANDLE_COLUMN}>
+        <DragHandle
+          name={category.name}
+          handleRef={handleRef}
+          disabled={dragDisabled}
+        />
+      </TableCell>
       <TableCell className="relative">
         {isRoot ? (
           <div className="flex items-center gap-2">

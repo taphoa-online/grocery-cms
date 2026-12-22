@@ -80,6 +80,24 @@ export const vi = {
       addChild: "Thêm danh mục con",
       hide: "Ẩn với khách",
       show: "Hiện với khách",
+      moveUp: "Chuyển lên",
+      moveDown: "Chuyển xuống",
+    },
+
+    /** Sắp xếp (DESIGN.md 2.5): tay nắm, thông báo cho trình đọc màn hình. */
+    reorder: {
+      handle: (name: string) => `Kéo để sắp xếp ${name}`,
+      instructions:
+        "Nhấn Space để nhấc, mũi tên lên hoặc xuống để di chuyển trong cùng cấp, Space để thả, Esc để huỷ.",
+      picked: (name: string) => `Đã nhấc ${name}.`,
+      over: (name: string, position: number) =>
+        `${name} đang ở vị trí ${position}.`,
+      canceled: (name: string) => `Đã huỷ di chuyển ${name}.`,
+      rootLevel: "danh mục gốc",
+      movedUp: (name: string, position: number, level: string) =>
+        `Đã chuyển ${name} lên vị trí ${position} trong ${level}.`,
+      movedDown: (name: string, position: number, level: string) =>
+        `Đã chuyển ${name} xuống vị trí ${position} trong ${level}.`,
     },
 
     /** Ẩn / hiện (DESIGN.md 2.6, 2.7). */
@@ -157,6 +175,7 @@ export const vi = {
     },
 
     columns: {
+      order: "Sắp xếp",
       name: "Tên",
       slug: "Đường dẫn",
       visibility: "Hiển thị",

@@ -75,7 +75,7 @@ describe("Thêm danh mục — US2", () => {
     const names = within(table)
       .getAllByRole("row")
       .slice(1)
-      .map((r) => within(r).getAllByRole("cell")[0].textContent)
+      .map((r) => within(r).getAllByRole("cell")[1].textContent)
     expect(names).toEqual([
       "Đồ uống4/50",
       "Nước ngọt",
@@ -211,6 +211,8 @@ describe("Thêm danh mục — US2", () => {
     await waitFor(() => expect(api.gets).toBeGreaterThan(getsBefore))
   })
 
+  // 500 dòng kéo được: jsdom dựng chậm (~4s), vượt mặc định 5s khi chạy cả bộ. Hiệu năng thật (SC-002) đo trên
+  // trình duyệt ở T062, không dựa vào thời gian của test này.
   it("7. đủ 500 danh mục → nút Thêm danh mục khoá kèm lý do, bấm không mở khung", async () => {
     const user = userEvent.setup()
     const many = Array.from({ length: 500 }, (_, i) =>
@@ -228,7 +230,7 @@ describe("Thêm danh mục — US2", () => {
     )
     await user.click(button)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-  })
+  }, 15_000)
 
   it("8. đang lưu: bấm lưu lần nữa không gửi thêm; nút hiện Đang lưu…", async () => {
     const user = userEvent.setup()
