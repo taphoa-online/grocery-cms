@@ -28,14 +28,28 @@ export function renderCategoriesPage() {
   return client
 }
 
+type Body = Record<string, unknown>
+
+/** Tìm danh mục và cấp chứa nó trong cây giả. */
+export function locate(tree: AdminCategory[], id: number) {
+  for (const root of tree) {
+    if (root.id === id) return { node: root, level: tree }
+    const child = root.children.find((c) => c.id === id)
+    if (child) return { node: child, level: root.children }
+  }
+  return null
+}
+
 /**
- * Máy chủ giả có trạng thái: GET trả cây hiện tại, POST thêm vào cuối cấp (như backend). `onPost` trả
- * Response để giả lỗi; không trả thì thêm thật.
+ * Máy chủ giả có trạng thái, làm như backend: GET cây / chi tiết; POST thêm vào cuối cấp; PUT kiểm
+ * `version` (lệch → 409), đổi cha thì chuyển xuống cuối cấp mới, tăng version. `onPost`/`onPut` trả
+ * Response để giả lỗi; không trả thì làm thật.
  */
 export function fakeCategoryServer(
   initial: AdminCategory[],
   options: {
-    onPost?: (body: Record<string, unknown>) => Response | undefined
+    onPost?: (body: Body) => Response | undefined
+    onPut?: (id: number, body: Body) => Response | undefined
     /** Giữ POST lại một lúc (thử bấm lưu lần hai khi đang chờ). */
     postDelayMs?: number
   } = {}
@@ -43,7 +57,8 @@ export function fakeCategoryServer(
   const state = {
     tree: structuredClone(initial),
     gets: 0,
-    posts: [] as Array<Record<string, unknown>>,
+    posts: [] as Body[],
+    puts: [] as Array<{ id: number; body: Body }>,
     nextId: 1000,
   }
   server.use(
@@ -51,8 +66,45 @@ export function fakeCategoryServer(
       state.gets += 1
       return HttpResponse.json(state.tree)
     }),
+    http.get(`${TREE_URL}/:id`, ({ params }) => {
+      const found = locate(state.tree, Number(params.id))
+      return found
+        ? HttpResponse.json(found.node)
+        : problem(404, "CATEGORY_NOT_FOUND", "trace-404")
+    }),
+    http.put(`${TREE_URL}/:id`, async ({ request, params }) => {
+      const id = Number(params.id)
+      const body = (await request.json()) as Body
+      state.puts.push({ id, body })
+      const failure = options.onPut?.(id, body)
+      if (failure) return failure
+      const found = locate(state.tree, id)
+      if (!found) return problem(404, "CATEGORY_NOT_FOUND", "trace-404")
+      if (found.node.version !== body.version)
+        return problem(409, "CATEGORY_VERSION_CONFLICT", "trace-409")
+      const parentId = (body.parentId as number | null) ?? null
+      const updated: AdminCategory = {
+        ...found.node,
+        name: body.name as string,
+        description: (body.description as string | null) ?? null,
+        visible: body.visible as boolean,
+        parentId,
+        version: found.node.version + 1,
+      }
+      if (parentId === found.node.parentId) {
+        found.level[found.level.indexOf(found.node)] = updated
+      } else {
+        found.level.splice(found.level.indexOf(found.node), 1)
+        const target =
+          parentId === null
+            ? state.tree
+            : state.tree.find((r) => r.id === parentId)?.children
+        target?.push(updated)
+      }
+      return HttpResponse.json(updated)
+    }),
     http.post(TREE_URL, async ({ request }) => {
-      const body = (await request.json()) as Record<string, unknown>
+      const body = (await request.json()) as Body
       state.posts.push(body)
       if (options.postDelayMs) await delay(options.postDelayMs)
       const failure = options.onPost?.(body)

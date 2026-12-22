@@ -23,12 +23,14 @@ export function CategoryTable({
   summary,
   handlers,
   flashId,
+  activeId,
   onFlashEnd,
 }: {
   tree: CategoryTree
   summary: TreeSummary
   handlers: RowActionHandlers
   flashId: number | null
+  activeId: number | null
   onFlashEnd: () => void
 }) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
@@ -76,6 +78,7 @@ export function CategoryTable({
               actions={rowActions(row, levelSize, summary)}
               handlers={handlers}
               flash={row.category.id === flashId}
+              active={row.category.id === activeId}
               onFlashEnd={onFlashEnd}
               onToggleExpanded={toggle}
             />

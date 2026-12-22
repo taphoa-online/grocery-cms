@@ -13,6 +13,7 @@ import { t } from "@/locales"
 import type { ActionState, AdminCategory, RowActions } from "../lib/types"
 
 export type RowActionHandlers = {
+  onEdit: (category: AdminCategory) => void
   onAddChild: (category: AdminCategory) => void
 }
 
@@ -32,7 +33,7 @@ export function RowActionsMenu({
   actions: RowActions
   handlers: RowActionHandlers
 }) {
-  const { addChild } = actions
+  const { edit, addChild } = actions
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -46,6 +47,13 @@ export function RowActionsMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuGroup>
+          <DropdownMenuItem
+            disabled={!edit.enabled}
+            reason={reasonOf(edit)}
+            onSelect={() => handlers.onEdit(category)}
+          >
+            {t.categories.menu.edit}
+          </DropdownMenuItem>
           {addChild && (
             <DropdownMenuItem
               disabled={!addChild.enabled}

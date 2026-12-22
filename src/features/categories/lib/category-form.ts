@@ -1,9 +1,11 @@
 import { DESCRIPTION_MAX, NAME_MAX } from "./limits"
 import type {
+  AdminCategory,
   CategoryFormField,
   CategoryFormValues,
   CreateCategoryBody,
   FormFieldErrors,
+  UpdateCategoryBody,
 } from "./types"
 
 /*
@@ -62,6 +64,24 @@ export function buildCreatePayload(v: CategoryFormValues): CreateCategoryBody {
     description: normalizeDescription(v.description),
     parentId: v.parentId ?? null,
   }
+}
+
+/** Danh mục → giá trị form khi mở khung sửa (mô tả `null` → `""`). */
+export function toFormValues(c: AdminCategory): CategoryFormValues {
+  return {
+    name: c.name,
+    description: c.description ?? "",
+    parentId: c.parentId ?? null,
+    visible: c.visible,
+  }
+}
+
+/** Body PUT: đủ 5 trường, đã chuẩn hoá; `version` là bản đã đọc khi mở khung (hoặc khi tải bản mới). */
+export function buildUpdatePayload(
+  v: CategoryFormValues,
+  version: number
+): UpdateCategoryBody {
+  return { ...buildCreatePayload(v), visible: v.visible, version }
 }
 
 /** Các trường khác nhau, so sau chuẩn hoá (khác mỗi khoảng trắng thừa thì không tính). */

@@ -97,6 +97,33 @@ export const vi = {
         `Đã nhập ${count} trên tối đa ${max} ký tự`,
       save: "Lưu",
       saving: "Đang lưu…",
+      titleEdit: "Sửa danh mục",
+      descriptionEdit: "Sửa tên, danh mục cha, mô tả hoặc trạng thái hiển thị.",
+      saveEdit: "Lưu thay đổi",
+      saved: "Đã lưu thay đổi",
+      slug: (slug: string) => `Đường dẫn: /${slug} (không đổi khi đổi tên)`,
+      visible: "Hiển thị với khách",
+      visibleOn: "Bật",
+      visibleOff: "Tắt",
+      parentLocked: (count: number) =>
+        `Danh mục đang có ${count} danh mục con nên phải là danh mục gốc.`,
+      conflict: "Danh mục này vừa được người khác thay đổi.",
+      conflictHint:
+        "Dữ liệu bạn đang nhập vẫn giữ nguyên. Tải bản mới nhất để xem thay đổi rồi lưu lại.",
+      loadLatest: "Tải bản mới nhất",
+      loadingLatest: "Đang tải…",
+      latestLoaded: "Đã tải bản mới nhất.",
+      changedFields: (fields: string) =>
+        `Các trường đã khác so với bản bạn đang nhập: ${fields}.`,
+      latestSame: "Bản mới nhất giống với dữ liệu bạn đang nhập.",
+      loadLatestFailed: "Chưa tải được bản mới nhất. Thử lại sau ít phút.",
+      fieldLabels: {
+        name: "Tên",
+        description: "Mô tả",
+        parentId: "Danh mục cha",
+        visible: "Hiển thị với khách",
+      },
+      listSeparator: ", ",
       fieldErrors: {
         required: "Nhập tên danh mục.",
         tooLong: (max: number) => `Tối đa ${max} ký tự. Rút gọn để lưu.`,
