@@ -27,3 +27,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Spec Kit + Claude Code (cục bộ, giống grocery-backend)
+.claude/
+.specify/
+specs/
