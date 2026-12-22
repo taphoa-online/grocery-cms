@@ -12,6 +12,17 @@ const VI_CHARS = `[${VI}${VI.toUpperCase()}]`
 const NO_VI_MESSAGE =
   'Không viết chữ giao diện thẳng trong code: đưa vào src/locales/vi.ts rồi dùng t.xxx.'
 
+// cn đã cấu hình token ở src/lib/utils.ts; import thẳng gói "cn" sẽ gộp sai class token.
+const CN_IMPORT = {
+  name: 'cn',
+  message: 'Import cn từ "@/lib/utils" (đã khai báo token của DESIGN.md).',
+}
+// dnd-kit đang ở bản 0.x: gói gọn trong một file để nâng bản chỉ phải sửa một chỗ.
+const DND_KIT_IMPORT = {
+  group: ['@dnd-kit/*'],
+  message: 'Chỉ src/features/categories/components/sortable-level.tsx được import @dnd-kit.',
+}
+
 export default defineConfig([
   globalIgnores(['dist']),
   ...pluginQuery.configs['flat/recommended'],
@@ -28,23 +39,19 @@ export default defineConfig([
     },
     rules: {
       'react-refresh/only-export-components': 'off',
-      // cn đã cấu hình token ở src/lib/utils.ts; import thẳng gói "cn" sẽ gộp sai class token.
       'no-restricted-imports': [
         'error',
-        {
-          paths: [
-            {
-              name: 'cn',
-              message: 'Import cn từ "@/lib/utils" (đã khai báo token của DESIGN.md).',
-            },
-          ],
-        },
+        { paths: [CN_IMPORT], patterns: [DND_KIT_IMPORT] },
       ],
     },
   },
   {
     files: ['src/lib/utils.ts'],
-    rules: { 'no-restricted-imports': 'off' },
+    rules: { 'no-restricted-imports': ['error', { patterns: [DND_KIT_IMPORT] }] },
+  },
+  {
+    files: ['src/features/categories/components/sortable-level.tsx'],
+    rules: { 'no-restricted-imports': ['error', { paths: [CN_IMPORT] }] },
   },
   {
     // Chặn chữ tiếng Việt viết thẳng (JSX, chuỗi, template). Comment không bị chặn.

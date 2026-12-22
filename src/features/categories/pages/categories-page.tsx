@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react"
+import { useIsMutating } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/layout/page-header"
@@ -15,7 +16,8 @@ import {
 import { isApiError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 
-import { useToggleVisibility } from "../api/use-category-mutations"
+import { categoryKeys } from "../api/category-keys"
+import { useReorder, useToggleVisibility } from "../api/use-category-mutations"
 import { useCategoryTree } from "../api/use-category-tree"
 import { CategoryFormSheet } from "../components/category-form-sheet"
 import { CategoryTable } from "../components/category-table"
@@ -89,6 +91,10 @@ export function CategoriesPage() {
     visibleChildCount: number
   } | null>(null)
   const toggleVisibility = useToggleVisibility(setFlashId)
+  // Câu "Đã chuyển … lên vị trí n trong …" cho trình đọc màn hình (DESIGN.md 2.5).
+  const [announcement, setAnnouncement] = useState("")
+  const reorder = useReorder(setAnnouncement)
+  const reordering = useIsMutating({ mutationKey: categoryKeys.reorder() }) > 0
 
   const openCreate = (presetParentId: number | null) => {
     sheetKey.current += 1
@@ -121,6 +127,7 @@ export function CategoriesPage() {
         setHideAsk({ category, visibleChildCount: ask.visibleChildCount })
       else toggleVisibility(category, next)
     },
+    onMove: (category, direction) => reorder.moveStep(category.id, direction),
   }
 
   // Tải lại nền lỗi nhưng còn dữ liệu cũ: giữ bảng, báo bằng toast (không thay bảng).
@@ -184,7 +191,7 @@ export function CategoriesPage() {
       ) : (
         <div className="flex flex-col gap-1">
           <div className="h-0.5">
-            <TopProgress active={isFetching} />
+            <TopProgress active={isFetching || reordering} />
           </div>
           <CategoryTable
             tree={data}
@@ -193,9 +200,14 @@ export function CategoriesPage() {
             flashId={flashId}
             activeId={sheet?.mode.kind === "edit" ? sheet.mode.id : null}
             onFlashEnd={() => setFlashId(null)}
+            onReorder={reorder.moveWithin}
           />
         </div>
       )}
+
+      <div role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
 
       {hideAsk && (
         <HideCategoryDialog

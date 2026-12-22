@@ -62,6 +62,20 @@ export type CategoryRow = {
   visibility: DisplayVisibility
 }
 
+/** Một gốc và các dòng con đang hiện của nó: một vùng kéo của bảng (gốc kéo theo cả con). */
+export type RootGroup = { root: CategoryRow; children: CategoryRow[] }
+
+/** Một lần chuyển trong cấp đã sẵn sàng gửi (planLevelMove). */
+export type LevelMove = {
+  body: ReorderBody
+  moved: AdminCategory
+  /** Vị trí mới, đếm từ 1. */
+  position: number
+  direction: "up" | "down"
+  /** Cha của cấp; `null` = cấp gốc. */
+  levelParent: AdminCategory | null
+}
+
 export type TreeSummary = {
   total: number
   hidden: number

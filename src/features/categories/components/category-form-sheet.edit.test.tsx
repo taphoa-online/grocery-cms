@@ -56,7 +56,7 @@ async function bodyRowNames() {
   return within(table)
     .getAllByRole("row", { hidden: true })
     .slice(1)
-    .map((r) => within(r).getAllByRole("cell", { hidden: true })[0].textContent)
+    .map((r) => within(r).getAllByRole("cell", { hidden: true })[1].textContent)
 }
 
 describe("Sửa danh mục — US3", () => {

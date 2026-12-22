@@ -42,16 +42,22 @@ export function locate(tree: AdminCategory[], id: number) {
 
 /**
  * Máy chủ giả có trạng thái, làm như backend: GET cây / chi tiết; POST thêm vào cuối cấp; PUT kiểm
- * `version` (lệch → 409), đổi cha thì chuyển xuống cuối cấp mới, tăng version. `onPost`/`onPut` trả
- * Response để giả lỗi; không trả thì làm thật.
+ * `version` (lệch → 409), đổi cha thì chuyển xuống cuối cấp mới, tăng version; PUT /order kiểm đủ id của
+ * cấp (lệch → 422, cha không còn → 404) rồi đổi thứ tự. `onPost`/`onPut`/`onOrder` trả Response để giả
+ * lỗi; không trả thì làm thật.
  */
 export function fakeCategoryServer(
   initial: AdminCategory[],
   options: {
     onPost?: (body: Body) => Response | undefined
     onPut?: (id: number, body: Body) => Response | undefined
+    onOrder?: (body: Body) => Response | undefined
     /** Giữ POST lại một lúc (thử bấm lưu lần hai khi đang chờ). */
     postDelayMs?: number
+    /** Giữ PUT /order lại một lúc (thấy chỉ báo đang lưu, thả liên tiếp khi lượt trước chưa xong). */
+    orderDelayMs?: number
+    /** Giữ PUT /order tới khi promise xong — test tự quyết lúc máy chủ trả lời (không đua thời gian). */
+    holdOrder?: () => Promise<void>
   } = {}
 ) {
   const state = {
@@ -59,6 +65,7 @@ export function fakeCategoryServer(
     gets: 0,
     posts: [] as Body[],
     puts: [] as Array<{ id: number; body: Body }>,
+    orders: [] as Body[],
     nextId: 1000,
   }
   server.use(
@@ -71,6 +78,32 @@ export function fakeCategoryServer(
       return found
         ? HttpResponse.json(found.node)
         : problem(404, "CATEGORY_NOT_FOUND", "trace-404")
+    }),
+    // Khai báo trước `/:id` để "order" không bị hiểu là một id.
+    http.put(`${TREE_URL}/order`, async ({ request }) => {
+      const body = (await request.json()) as Body
+      state.orders.push(body)
+      if (options.orderDelayMs) await delay(options.orderDelayMs)
+      if (options.holdOrder) await options.holdOrder()
+      const failure = options.onOrder?.(body)
+      if (failure) return failure
+      const parentId = (body.parentId as number | null) ?? null
+      const level =
+        parentId === null
+          ? state.tree
+          : state.tree.find((r) => r.id === parentId)?.children
+      if (!level) return problem(404, "CATEGORY_NOT_FOUND", "trace-404")
+      const ids = body.orderedIds as number[]
+      const current = level.map((c) => c.id)
+      const same =
+        ids.length === current.length && ids.every((id) => current.includes(id))
+      if (!same) return problem(422, "CATEGORY_ORDER_INVALID", "trace-422")
+      const reordered = ids.map((id, i) => ({
+        ...(level.find((c) => c.id === id) as AdminCategory),
+        sortOrder: i,
+      }))
+      level.splice(0, level.length, ...reordered)
+      return new HttpResponse(null, { status: 204 })
     }),
     http.put(`${TREE_URL}/:id`, async ({ request, params }) => {
       const id = Number(params.id)
