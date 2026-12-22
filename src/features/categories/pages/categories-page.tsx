@@ -15,11 +15,14 @@ import {
 import { isApiError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 
+import { useToggleVisibility } from "../api/use-category-mutations"
 import { useCategoryTree } from "../api/use-category-tree"
 import { CategoryFormSheet } from "../components/category-form-sheet"
 import { CategoryTable } from "../components/category-table"
 import { CategoryTableSkeleton } from "../components/category-table-skeleton"
+import { HideCategoryDialog } from "../components/hide-category-dialog"
 import type { RowActionHandlers } from "../components/row-actions-menu"
+import { needsHideConfirmation } from "../lib/category-actions"
 import { summarizeTree } from "../lib/category-tree"
 import { MAX_TOTAL } from "../lib/limits"
 import type { AdminCategory, FormMode } from "../lib/types"
@@ -81,6 +84,11 @@ export function CategoriesPage() {
   const [sheet, setSheet] = useState<SheetState | null>(null)
   const [flashId, setFlashId] = useState<number | null>(null)
   const sheetKey = useRef(0)
+  const [hideAsk, setHideAsk] = useState<{
+    category: AdminCategory
+    visibleChildCount: number
+  } | null>(null)
+  const toggleVisibility = useToggleVisibility(setFlashId)
 
   const openCreate = (presetParentId: number | null) => {
     sheetKey.current += 1
@@ -107,6 +115,12 @@ export function CategoriesPage() {
   const handlers: RowActionHandlers = {
     onEdit: openEdit,
     onAddChild: (category) => openCreate(category.id),
+    onToggleVisibility: (category, next) => {
+      const ask = needsHideConfirmation(category, next)
+      if (ask.confirm)
+        setHideAsk({ category, visibleChildCount: ask.visibleChildCount })
+      else toggleVisibility(category, next)
+    },
   }
 
   // Tải lại nền lỗi nhưng còn dữ liệu cũ: giữ bảng, báo bằng toast (không thay bảng).
@@ -181,6 +195,18 @@ export function CategoriesPage() {
             onFlashEnd={() => setFlashId(null)}
           />
         </div>
+      )}
+
+      {hideAsk && (
+        <HideCategoryDialog
+          name={hideAsk.category.name}
+          visibleChildCount={hideAsk.visibleChildCount}
+          onCancel={() => setHideAsk(null)}
+          onConfirm={() => {
+            setHideAsk(null)
+            toggleVisibility(hideAsk.category, false)
+          }}
+        />
       )}
 
       {sheet && (

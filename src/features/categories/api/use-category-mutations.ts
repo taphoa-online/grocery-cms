@@ -1,6 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import type { UpdateCategoryBody } from "../lib/types"
+import { notify } from "@/components/patterns/notify"
+import { t } from "@/locales"
+
+import { mapCategoryError, toggleConflictOutcome } from "../lib/category-errors"
+import { buildUpdatePayload, toFormValues } from "../lib/category-form"
+import { findCategory } from "../lib/category-tree"
+import { toApiErrorLike } from "../lib/to-api-error"
+import type { AdminCategory, UpdateCategoryBody } from "../lib/types"
 import { categoryApi } from "./category-api"
 import { categoryKeys } from "./category-keys"
 
@@ -38,4 +45,85 @@ export function useFetchLatestCategory() {
       staleTime: 0,
       retry: false,
     })
+}
+
+/**
+ * Ẩn/hiện từ menu dòng (contracts/ui-states.md mục 3). Body dựng từ dòng trong cây: mọi trường khác giữ
+ * nguyên. Gặp 409 thì **không gửi lại**: tải cây mới, `toggleConflictOutcome` quyết định câu báo (research R7).
+ */
+export function useToggleVisibility(onFlash: (id: number) => void) {
+  const queryClient = useQueryClient()
+  const update = useUpdateCategory()
+  const texts = t.categories.visibilityChange
+
+  const fetchTree = () =>
+    queryClient.fetchQuery({
+      queryKey: categoryKeys.tree(),
+      queryFn: ({ signal }) => categoryApi.fetchCategoryTree(signal),
+      staleTime: 0,
+    })
+
+  const onConflict = async (node: AdminCategory, next: boolean) => {
+    let latest: AdminCategory | null
+    try {
+      latest = findCategory(await fetchTree(), node.id)?.category ?? null
+    } catch {
+      notify.danger(t.categories.refreshFailed)
+      return
+    }
+    const outcome = toggleConflictOutcome(next, latest)
+    if (outcome === "already-applied")
+      notify.success(
+        next ? texts.alreadyShown(node.name) : texts.alreadyHidden(node.name)
+      )
+    else if (outcome === "changed") notify.info(texts.changed(node.name))
+    else notify.danger(t.categories.errors.notFound)
+    if (latest) onFlash(node.id)
+  }
+
+  const toggle = (node: AdminCategory, next: boolean) => {
+    // mutateAsync (không phải mutate + callback): callback theo lượt của mutate chỉ chạy cho lượt gọi cuối,
+    // ẩn/hiện hai dòng liên tiếp sẽ mất toast của dòng đầu.
+    update
+      .mutateAsync({
+        id: node.id,
+        body: buildUpdatePayload(
+          { ...toFormValues(node), visible: next },
+          node.version
+        ),
+      })
+      .then(
+        () => {
+          notify.success(
+            next ? texts.shown(node.name) : texts.hidden(node.name)
+          )
+          onFlash(node.id)
+        },
+        (error: unknown) => {
+          const { decision, refetchTree } = mapCategoryError(
+            toApiErrorLike(error),
+            "toggle"
+          )
+          if (decision.kind === "conflict") {
+            void onConflict(node, next)
+            return
+          }
+          if (refetchTree)
+            void queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+          if (decision.kind === "gone")
+            notify.danger(t.categories.errors.notFound, {
+              traceId: decision.traceId,
+            })
+          else if (decision.kind === "toast")
+            notify.danger(t.categories.errors[decision.messageKey], {
+              traceId: decision.traceId,
+              action: decision.retry
+                ? { label: t.common.retry, onClick: () => toggle(node, next) }
+                : undefined,
+            })
+        }
+      )
+  }
+
+  return toggle
 }

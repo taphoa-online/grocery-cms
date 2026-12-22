@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { makeRoot } from "../test/category-fixtures"
-import { parentOptions, rowActions } from "./category-actions"
+import { makeCategory, makeRoot } from "../test/category-fixtures"
+import {
+  needsHideConfirmation,
+  parentOptions,
+  rowActions,
+} from "./category-actions"
 import { flattenCategoryTree } from "./category-tree"
 import type { CategoryRow, TreeSummary } from "./types"
 
@@ -155,5 +159,48 @@ describe("parentOptions", () => {
         enabled: false,
         reason: "parentFull",
       })
+  })
+})
+
+describe("needsHideConfirmation", () => {
+  const root = makeRoot({ id: 1 }, [
+    { id: 11 },
+    { id: 12, visible: false },
+    { id: 13 },
+  ])
+
+  it("ẩn gốc còn con đang hiện → hỏi, kèm số con đang hiện", () => {
+    expect(needsHideConfirmation(root, false)).toEqual({
+      confirm: true,
+      visibleChildCount: 2,
+    })
+  })
+
+  it("gốc không có con / mọi con đều ẩn → không hỏi", () => {
+    expect(needsHideConfirmation(makeRoot({ id: 2 }), false)).toEqual({
+      confirm: false,
+    })
+    const allHidden = makeRoot({ id: 3 }, [{ id: 31, visible: false }])
+    expect(needsHideConfirmation(allHidden, false)).toEqual({
+      confirm: false,
+    })
+  })
+
+  it("danh mục con → không hỏi", () => {
+    expect(
+      needsHideConfirmation(makeCategory({ id: 11, parentId: 1 }), false)
+    ).toEqual({ confirm: false })
+  })
+
+  it("hiện lại → không hỏi", () => {
+    expect(needsHideConfirmation({ ...root, visible: false }, true)).toEqual({
+      confirm: false,
+    })
+  })
+
+  it("gốc đã ẩn sẵn (giữ nguyên ẩn) → không hỏi", () => {
+    expect(needsHideConfirmation({ ...root, visible: false }, false)).toEqual({
+      confirm: false,
+    })
   })
 })

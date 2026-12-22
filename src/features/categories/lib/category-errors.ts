@@ -2,12 +2,14 @@ import { CLIENT_ERROR_CODES, type ApiError } from "@/lib/api/api-error"
 import type { FieldError } from "@/lib/api/api-error"
 
 import type {
+  AdminCategory,
   CategoryErrorKey,
   CategoryFormField,
   CategoryOperation,
   FieldErrorKey,
   FormFieldError,
   FormFieldErrors,
+  ToggleConflictOutcome,
   UiErrorDecision,
   UiErrorResult,
 } from "./types"
@@ -197,4 +199,16 @@ export function mapCategoryError(
     default:
       return fallback()
   }
+}
+
+/**
+ * Ẩn/hiện từ menu dòng gặp 409: sau khi tải lại, so bản mới với ý muốn (research R7). Không gửi lại.
+ * Bản mới đã đúng ý → `already-applied`; khác → `changed`; không còn danh mục → `gone`.
+ */
+export function toggleConflictOutcome(
+  intendedVisible: boolean,
+  latest: AdminCategory | null
+): ToggleConflictOutcome {
+  if (!latest) return "gone"
+  return latest.visible === intendedVisible ? "already-applied" : "changed"
 }

@@ -78,6 +78,22 @@ export const vi = {
       trigger: (name: string) => `Thao tác cho ${name}`,
       edit: "Sửa",
       addChild: "Thêm danh mục con",
+      hide: "Ẩn với khách",
+      show: "Hiện với khách",
+    },
+
+    /** Ẩn / hiện (DESIGN.md 2.6, 2.7). */
+    visibilityChange: {
+      confirmTitle: (name: string) => `Ẩn ${name} với khách?`,
+      confirmDescription: (count: number) =>
+        `${count} danh mục con bên trong cũng sẽ không hiện với khách.`,
+      confirm: "Ẩn danh mục",
+      hidden: (name: string) => `Đã ẩn ${name} với khách`,
+      shown: (name: string) => `Đã hiện ${name} với khách`,
+      alreadyHidden: (name: string) => `${name} đã được ẩn.`,
+      alreadyShown: (name: string) => `${name} đã được hiện.`,
+      changed: (name: string) =>
+        `${name} vừa được người khác thay đổi. Kiểm tra lại rồi thao tác lần nữa.`,
     },
 
     form: {
