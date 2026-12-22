@@ -41,8 +41,24 @@ export const vi = {
   categories: {
     title: "Danh mục",
     /** Dòng tóm tắt dưới tiêu đề (DESIGN.md 2.2). */
-    summary: (total: number, max: number) => `${total} / ${max} danh mục`,
-    summaryHidden: (hidden: number) => `${hidden} đang ẩn`,
+    summary: (total: number, max: number, hidden: number) =>
+      `${total} / ${max} danh mục · ${hidden} đang ẩn`,
+    add: "Thêm danh mục",
+    tableLabel: "Cây danh mục",
+    emptyTitle: "Chưa có danh mục nào",
+    emptyDescription:
+      "Tạo danh mục đầu tiên để khách bắt đầu tìm hàng theo nhóm.",
+    refreshFailed:
+      "Chưa tải lại được danh sách danh mục. Đang hiển thị dữ liệu cũ.",
+    /** Nút ▸/▾ của dòng gốc; trạng thái mở/đóng đọc qua aria-expanded. */
+    toggleChildren: (name: string) => `Danh mục con của ${name}`,
+    /** Bộ đếm "3/50" trên dòng gốc. */
+    childCount: (count: number, max: number) => `${count}/${max}`,
+    childCountLabel: (count: number, max: number) =>
+      `${count} trên tối đa ${max} danh mục con`,
+    slugPath: (slug: string) => `/${slug}`,
+    hiddenByParentHint: (parentName: string) =>
+      `Khách không thấy vì ${parentName} đang ẩn`,
 
     columns: {
       name: "Tên",

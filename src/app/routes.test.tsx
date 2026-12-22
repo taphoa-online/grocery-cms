@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { http, HttpResponse } from "msw"
 import { createMemoryRouter, type RouteObject } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -11,6 +12,7 @@ import { AppShell } from "@/components/layout/app-shell"
 import { ApiError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 import { ErrorPage } from "@/pages/error-page"
+import { API, server } from "@/test/msw-server"
 
 function renderAt(path: string, routeList: RouteObject[] = routes) {
   const router = createMemoryRouter(routeList, { initialEntries: [path] })
@@ -41,6 +43,7 @@ describe("điều hướng", () => {
   })
 
   it("/categories: mục Danh mục đang chọn, Tổng quan không sáng theo", async () => {
+    server.use(http.get(`${API}/admin/categories`, () => HttpResponse.json([])))
     renderAt("/categories")
 
     expect(

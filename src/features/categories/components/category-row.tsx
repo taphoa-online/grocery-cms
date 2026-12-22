@@ -1,0 +1,154 @@
+import { ChevronRightIcon } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { TableCell, TableRow } from "@/components/ui/table"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { formatUpdatedAt } from "@/lib/datetime"
+import { cn } from "@/lib/utils"
+import { t } from "@/locales"
+
+import { CHILD_WARNING_AT, MAX_CHILDREN } from "../lib/limits"
+import type { CategoryRow as Row, DisplayVisibility } from "../lib/types"
+
+const BADGE_TONE: Record<DisplayVisibility, "success" | "neutral" | "warning"> =
+  {
+    visible: "success",
+    hidden: "neutral",
+    "hidden-by-parent": "warning",
+  }
+
+/** Gân lá (DESIGN.md 2.5): đường 2px brand-300 nối dòng con vào gốc, bo góc ở nhánh cuối. */
+function LeafVein({ isLast }: { isLast: boolean }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-y-0 left-6">
+      {isLast ? (
+        <span className="absolute top-0 left-0 h-1/2 w-3 rounded-bl-md border-b-2 border-l-2 border-brand-300" />
+      ) : (
+        <>
+          <span className="absolute inset-y-0 left-0 border-l-2 border-brand-300" />
+          <span className="absolute top-1/2 left-0 w-3 border-t-2 border-brand-300" />
+        </>
+      )}
+    </span>
+  )
+}
+
+function VisibilityBadge({ row }: { row: Row }) {
+  const label = t.categories.visibility[row.visibility]
+  const tone = BADGE_TONE[row.visibility]
+  if (row.visibility !== "hidden-by-parent" || !row.parent) {
+    return <Badge tone={tone}>{label}</Badge>
+  }
+  const hint = t.categories.hiddenByParentHint(row.parent.name)
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {/* Focus được để người dùng bàn phím cũng đọc được lý do. */}
+        <Badge tone={tone} tabIndex={0}>
+          {label}
+          <span className="sr-only">. {hint}</span>
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent>{hint}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+function UpdatedAt({ iso, now }: { iso: string; now: Date }) {
+  const text = formatUpdatedAt(iso, now)
+  if (!text) return null
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <time
+          dateTime={iso}
+          tabIndex={0}
+          aria-label={text.full}
+          className="rounded-sm text-ink-2 tabular-nums"
+        >
+          {text.short}
+        </time>
+      </TooltipTrigger>
+      <TooltipContent>{text.full}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** Một dòng của cây danh mục (DESIGN.md 2.4, 2.5). */
+export function CategoryRow({
+  row,
+  now,
+  onToggleExpanded,
+}: {
+  row: Row
+  now: Date
+  onToggleExpanded: (id: number) => void
+}) {
+  const { category } = row
+  const isRoot = row.depth === 0
+  const nearFull = row.childCount >= CHILD_WARNING_AT
+
+  return (
+    <TableRow
+      data-depth={row.depth}
+      className={cn(isRoot && "bg-brand-50 hover:bg-brand-100")}
+    >
+      <TableCell className="relative">
+        {isRoot ? (
+          <div className="flex items-center gap-2">
+            {row.childCount > 0 ? (
+              <button
+                type="button"
+                aria-expanded={row.expanded}
+                aria-label={t.categories.toggleChildren(category.name)}
+                onClick={() => onToggleExpanded(category.id)}
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-2 outline-none hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ChevronRightIcon
+                  aria-hidden
+                  className={cn(
+                    "size-4 transition-transform motion-reduce:transition-none",
+                    row.expanded && "rotate-90"
+                  )}
+                />
+              </button>
+            ) : (
+              <span aria-hidden className="size-6 shrink-0" />
+            )}
+            <span className="text-body-strong text-ink">{category.name}</span>
+            <span
+              aria-label={t.categories.childCountLabel(
+                row.childCount,
+                MAX_CHILDREN
+              )}
+              className={cn(
+                "text-caption tabular-nums",
+                nearFull ? "text-warning-fg" : "text-ink-2"
+              )}
+            >
+              {t.categories.childCount(row.childCount, MAX_CHILDREN)}
+            </span>
+          </div>
+        ) : (
+          <>
+            <LeafVein isLast={row.isLast} />
+            <span className="block pl-7 text-ink">{category.name}</span>
+          </>
+        )}
+      </TableCell>
+      <TableCell className="hidden text-ink-2 md:table-cell">
+        {t.categories.slugPath(category.slug)}
+      </TableCell>
+      <TableCell>
+        <VisibilityBadge row={row} />
+      </TableCell>
+      <TableCell className="hidden text-right md:table-cell">
+        <UpdatedAt iso={category.updatedAt} now={now} />
+      </TableCell>
+    </TableRow>
+  )
+}
