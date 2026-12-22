@@ -14,9 +14,15 @@ const Sheet = SheetPrimitive.Root
 const SheetTrigger = SheetPrimitive.Trigger
 const SheetClose = SheetPrimitive.Close
 
+/** Thao tác trên toast (vd. "Thử lại") không tính là bấm ra ngoài sheet. */
+function isInsideToaster(target: EventTarget | null) {
+  return target instanceof Element && !!target.closest("[data-sonner-toaster]")
+}
+
 function SheetContent({
   className,
   children,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content>) {
   return (
@@ -31,6 +37,10 @@ function SheetContent({
           "fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-canvas text-ink shadow-overlay outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right-10 data-[state=open]:animate-in data-[state=open]:slide-in-from-right-10 motion-reduce:animate-none sm:max-w-[480px] sm:rounded-l-lg",
           className
         )}
+        onInteractOutside={(event) => {
+          if (isInsideToaster(event.target)) event.preventDefault()
+          onInteractOutside?.(event)
+        }}
         {...props}
       >
         {children}

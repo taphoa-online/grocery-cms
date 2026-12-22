@@ -29,6 +29,8 @@ function Toaster(props: ToasterProps) {
       }}
       toastOptions={{
         closeButtonAriaLabel: t.common.close,
+        // Vẫn bấm được "Thử lại" khi sheet/dialog (modal) đang đặt pointer-events: none lên body.
+        style: { pointerEvents: "auto" },
         classNames: {
           toast:
             "flex w-[360px] items-start gap-3 rounded-lg bg-canvas p-4 text-body text-ink shadow-popover",
