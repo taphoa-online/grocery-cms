@@ -40,7 +40,46 @@ export const vi = {
 
   categories: {
     title: "Danh mục",
-    comingSoon: "Màn hình quản lý danh mục đang được xây dựng.",
+    /** Dòng tóm tắt dưới tiêu đề (DESIGN.md 2.2). */
+    summary: (total: number, max: number) => `${total} / ${max} danh mục`,
+    summaryHidden: (hidden: number) => `${hidden} đang ẩn`,
+
+    columns: {
+      name: "Tên",
+      slug: "Đường dẫn",
+      visibility: "Hiển thị",
+      updatedAt: "Cập nhật",
+      actions: "Thao tác",
+    },
+
+    /** Badge trạng thái (DESIGN.md 2.3). */
+    visibility: {
+      visible: "Đang hiển thị",
+      hidden: "Đang ẩn",
+      "hidden-by-parent": "Ẩn theo danh mục cha",
+    },
+
+    /** Câu lỗi theo khoá của mapCategoryError (research R11, DESIGN.md 2.7). */
+    errors: {
+      validationFailed:
+        "Dữ liệu chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.",
+      actionInvalid:
+        "Thao tác chưa hợp lệ với dữ liệu hiện tại. Tải lại trang rồi thử lại.",
+      nameDuplicated: "Tên này đã có ở một danh mục khác. Đổi tên để tiếp tục.",
+      parentNotFound: "Danh mục cha này không còn nữa. Chọn danh mục khác.",
+      invalidParent: "Chỉ chọn được danh mục gốc làm danh mục cha.",
+      limitReached:
+        "Đã đạt giới hạn số danh mục (tối đa 500 danh mục, 50 danh mục con mỗi danh mục gốc). Xoá bớt hoặc chọn danh mục cha khác.",
+      orderInvalid:
+        "Danh sách vừa thay đổi nên chưa sắp xếp được. Đã tải lại, hãy thử lại.",
+      orderParentGone:
+        "Danh mục cha vừa bị xoá nên chưa sắp xếp được. Đã tải lại danh sách.",
+      inUse: "Còn danh mục con bên trong. Chuyển hoặc xoá chúng trước.",
+      notFound: "Danh mục này đã bị xoá.",
+      connection: "Chưa lưu được do lỗi kết nối. Thử lại sau ít phút.",
+      server: "Hệ thống đang gặp lỗi nên chưa lưu được. Thử lại sau ít phút.",
+      loadFailed: "Chưa tải được danh sách danh mục.",
+    },
   },
 
   notFound: {

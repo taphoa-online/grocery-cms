@@ -2,7 +2,7 @@ import type { RouteObject } from "react-router"
 
 import { paths } from "@/app/paths"
 import { AppShell } from "@/components/layout/app-shell"
-import { CategoriesPage } from "@/pages/categories-page"
+import { CategoriesPage } from "@/features/categories/pages/categories-page"
 import { DashboardPage } from "@/pages/dashboard-page"
 import { ErrorPage } from "@/pages/error-page"
 import { NotFoundPage } from "@/pages/not-found-page"
