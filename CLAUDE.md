@@ -9,8 +9,9 @@ của `grocery-backend` (repo cạnh bên: `../grocery-backend`). Repo **public*
 |---|---|
 | Đúng phiên bản Node | `nvm use` (Node theo `.nvmrc`; shell không tương tác có thể đang ở Node khác) |
 | Cài thư viện | `npm install` (chỉ npm, commit `package-lock.json`) |
-| Chạy dev | `npm run dev` → http://localhost:5173 |
-| Lint / type / build | `npm run lint` · `npm run typecheck` · `npm run build` |
+| Biến môi trường | `cp .env.example .env` (thiếu `VITE_API_BASE_URL` thì app dừng ngay khi mở) |
+| Chạy dev | `npm run dev` → http://localhost:5173 (`/api` được proxy sang backend :8080) |
+| Lint / định dạng / type / build | `npm run lint` · `npm run format:check` · `npm run typecheck` · `npm run build` |
 | Thêm component shadcn | `npx shadcn@latest add <tên>` |
 | Test | `npm test` (chạy một lần) · `npm run test:watch` (chạy lại khi sửa) · một file: `npx vitest run <đường-dẫn>` |
 
@@ -25,25 +26,54 @@ Backend cho dev chạy ở cửa sổ `grocery-backend`: `docker compose up -d` 
 
 ## Cấu trúc
 
-- `src/components/ui/` — component shadcn (sinh bằng CLI, hạn chế sửa tay).
-- `src/lib/` — tiện ích dùng chung. Hàm pure của tính năng đặt cạnh tính năng; test đặt cạnh file,
-  cùng tên đuôi `.test.ts(x)` (vd. `map-problem.ts` → `map-problem.test.ts`).
-- `src/test/` — cấu hình test dùng chung (`setup.ts`: matcher jest-dom, dọn DOM sau mỗi test).
-- Alias `@/` → `src/`.
+```
+src/
+  app/            routes.tsx (mọi route), paths.ts, providers.tsx, query-client.ts
+  components/
+    ui/           component shadcn đã chỉnh theo DESIGN.md (button, badge, input, label)
+    layout/       AppShell (thanh bên + main), PageHeader
+    patterns/     khối dùng lại giữa các màn hình (EmptyState…)
+  features/<f>/   mỗi tính năng: api/ (gọi API + query key), components/, lib/ (hàm pure), pages/
+  pages/          trang không thuộc tính năng nào (Tổng quan, 404, trang lỗi)
+  lib/            api/ (axios, interceptor, ApiError), env/, utils.ts (cn), error-message.ts
+  locales/        vi.ts — toàn bộ chữ hiển thị
+  styles/         tokens.css — token thiết kế
+  test/           setup.ts, msw-server.ts
+```
+
+- Test đặt cạnh file, cùng tên đuôi `.test.ts(x)` (vd. `problem.ts` → `problem.test.ts`).
+- Alias `@/` → `src/`. Chỉ tạo thư mục khi có file thật.
 
 ## Quy ước bắt buộc
 
 - **Hàm pure**: logic quyết định (map mã lỗi, dựng payload, quyết định trường khoá/ẩn, biến đổi dữ
   liệu API, tính thứ tự) tách thành hàm pure không import React, không gọi API, không tự đọc thời
   gian (truyền vào). Component/hook chỉ nối dây. Mỗi hàm pure mới/sửa có unit test đúng/sai/biên.
-- **Lỗi API**: rẽ nhánh theo `code`, không theo `detail`; lỗi trường theo `errors[].field`; banner/toast
+- **Gọi API**: chỉ qua `api` (`src/lib/api/client.ts`), không gọi `axios`/`fetch` thẳng. Mọi lỗi là
+  `ApiError` (`status`, `code`, `fieldErrors`, `traceId`); mất mạng = `NETWORK_ERROR`, quá giờ = `TIMEOUT`,
+  body không phải problem+json = `UNEXPECTED_RESPONSE`. Interceptor mới (vd. gắn token ở 003) thêm trong
+  `createHttp` (`src/lib/api/http.ts`); interceptor xử lý 401 phải đăng ký trước `apiErrorInterceptor`.
+- **Lỗi API**: rẽ nhánh theo `code`, không theo `detail`; lỗi trường theo `fieldErrors[].field`; banner/toast
   lỗi hiện `traceId`. Sửa có `version` → gửi lại `version`, xử lý 409.
-- **Thiết kế**: chỉ dùng token trong `DESIGN.md` (map sang biến CSS shadcn ở `src/index.css`). Đổi
-  thiết kế → sửa `DESIGN.md` trước. Lõi thương hiệu dùng chung với `grocery-storefront`.
-- **Tiếng Việt**: mọi chữ trên giao diện có dấu; thời gian hiển thị giờ Việt Nam (API trả UTC).
+- **TanStack Query**: mỗi feature một factory query key (`categoryKeys.all`, `categoryKeys.tree()`…) trong
+  `features/<f>/api/`; queryFn truyền `signal` vào `api.get`; mutation thành công thì
+  `invalidateQueries({ queryKey: <f>Keys.all })`. Mặc định ở `src/app/query-client.ts`.
+- **Route**: khai báo ở `src/app/routes.tsx`, đường dẫn ở `paths.ts` (tiếng Anh, không dấu). Import từ
+  `react-router` và `react-router/dom` (bản 8 không còn `react-router-dom`).
+- **Thiết kế**: chỉ dùng token trong `DESIGN.md`. Giá trị ở `src/styles/tokens.css` (primitive → semantic),
+  đưa thành class Tailwind ở `src/index.css` (`bg-success-bg`, `text-ink-2`, `text-page-title`,
+  `rounded-pill`…); biến thể component viết bằng `cva` trong `src/components/ui`. Không dùng màu mặc định
+  của Tailwind (`zinc-*`, `red-*`…) hay mã màu trong component. Đổi thiết kế → sửa `DESIGN.md` trước.
+  Không có giao diện tối. Lõi thương hiệu dùng chung với `grocery-storefront`.
+- **Chữ giao diện**: không viết chữ thẳng trong code, kể cả khi chỉ có tiếng Việt. Mọi chữ hiển thị (nhãn,
+  nút, `aria-label`, tiêu đề, thông báo lỗi theo `code`) nằm ở `src/locales/vi.ts`, dùng qua
+  `import { t } from "@/locales"`; câu có biến viết dạng hàm. ESLint chặn chuỗi có dấu tiếng Việt ngoài
+  `src/locales` (trừ test và dữ liệu giả); chữ không dấu thì review bắt. Test lấy chữ từ `t` để sửa câu
+  không làm vỡ test. Thời gian hiển thị giờ Việt Nam (API trả UTC).
 - **Bảo mật**: không secret trong code hay `VITE_*` (lộ ra trình duyệt); không `dangerouslySetInnerHTML`
-  với dữ liệu API.
-- **Git**: mọi thay đổi vào `main` qua PR, chỉ Rebase and merge → mỗi commit phải build/lint/test xanh.
+  với dữ liệu API; interceptor không log header/body.
+- **Git**: mọi thay đổi vào `main` qua PR, chỉ Rebase and merge → mỗi commit phải build/lint/test xanh
+  (CI `.github/workflows/ci.yml` chạy lint, format:check, typecheck, test, build).
   Commit theo Conventional Commits, mô tả tiếng Việt có dấu.
 
 ## Checklist riêng của dự án
@@ -57,3 +87,13 @@ Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặ
 - Node theo `.nvmrc` (24): cài gói bằng Node khác có thể làm lệch `package-lock.json`.
 - Font: dùng Inter (subset `latin` + `vietnamese`) theo `DESIGN.md`, thay Geist mặc định của shadcn.
   Kiểm tra hiển thị dấu chồng (ễ, ậ, ượ) khi đổi font hoặc bật tính năng OpenType.
+- `cn` (`src/lib/utils.ts`) phải biết token tự đặt: thiếu thì `cn("text-body", "text-ink")` âm thầm bỏ
+  mất cỡ chữ. Thêm token cỡ chữ / bo góc / bóng ở `index.css` → thêm tên vào `createCn` và test.
+  Luôn import `cn` từ `@/lib/utils` (ESLint chặn import thẳng gói `cn`).
+- `typecheck` phải là `tsc -b`: `tsc --noEmit` với `tsconfig.json` gốc (`files: []`) không kiểm file nào.
+- MSW 3: tuỳ chọn là `onUnhandledFrame` (không còn `onUnhandledRequest` — tên cũ bị bỏ qua im lặng).
+- jsdom áp CORS như trình duyệt: trang test đặt cùng origin với API giả (`http://api.test`, xem
+  `vite.config.ts`). Production nếu API khác domain với CMS → backend phải cho phép CORS kèm header
+  `X-Request-Id` (backend hiện chưa cấu hình CORS).
+- `axios` ghim đúng bản (không `^`); nâng bản thì kiểm changelog và `npm audit signatures`.
+- Chạy chuỗi kiểm tra bằng `&&`, không dùng `;` — lỗi ở giữa phải dừng trước khi commit.
