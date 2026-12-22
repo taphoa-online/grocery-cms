@@ -9,7 +9,9 @@ describe("bộ test", () => {
   it("render component và tìm theo vai trò", () => {
     render(<Button>Lưu thay đổi</Button>)
 
-    expect(screen.getByRole("button", { name: "Lưu thay đổi" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Lưu thay đổi" })
+    ).toBeInTheDocument()
   })
 
   it("mô phỏng thao tác người dùng", async () => {

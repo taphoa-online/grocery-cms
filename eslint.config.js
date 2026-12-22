@@ -22,6 +22,22 @@ export default defineConfig([
     },
     rules: {
       'react-refresh/only-export-components': 'off',
+      // cn đã cấu hình token ở src/lib/utils.ts; import thẳng gói "cn" sẽ gộp sai class token.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'cn',
+              message: 'Import cn từ "@/lib/utils" (đã khai báo token của DESIGN.md).',
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    files: ['src/lib/utils.ts'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 ])
