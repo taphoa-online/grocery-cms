@@ -22,14 +22,16 @@ import { CategoryTableSkeleton } from "../components/category-table-skeleton"
 import type { RowActionHandlers } from "../components/row-actions-menu"
 import { summarizeTree } from "../lib/category-tree"
 import { MAX_TOTAL } from "../lib/limits"
-import type { FormMode } from "../lib/types"
+import type { AdminCategory, FormMode } from "../lib/types"
 
 const traceIdOf = (error: unknown) => (isApiError(error) ? error.traceId : null)
 
 type SheetState = {
   /** Đổi mỗi lần mở để form khởi tạo lại từ đầu. */
   key: number
-  mode: Extract<FormMode, { kind: "create" }>
+  mode: FormMode
+  /** Bản danh mục đọc từ cây lúc mở khung sửa. */
+  category?: AdminCategory
 }
 
 /**
@@ -88,7 +90,22 @@ export function CategoriesPage() {
     })
   }
 
+  const openEdit = (category: AdminCategory) => {
+    sheetKey.current += 1
+    setSheet({
+      key: sheetKey.current,
+      mode: {
+        kind: "edit",
+        id: category.id,
+        version: category.version,
+        slug: category.slug,
+      },
+      category,
+    })
+  }
+
   const handlers: RowActionHandlers = {
+    onEdit: openEdit,
     onAddChild: (category) => openCreate(category.id),
   }
 
@@ -160,6 +177,7 @@ export function CategoriesPage() {
             summary={summary ?? { total: 0, hidden: 0, atTotalLimit: false }}
             handlers={handlers}
             flashId={flashId}
+            activeId={sheet?.mode.kind === "edit" ? sheet.mode.id : null}
             onFlashEnd={() => setFlashId(null)}
           />
         </div>
@@ -169,6 +187,7 @@ export function CategoriesPage() {
         <CategoryFormSheet
           key={sheet.key}
           mode={sheet.mode}
+          category={sheet.category}
           tree={data ?? []}
           onClose={() => setSheet(null)}
           onSaved={(id) => {

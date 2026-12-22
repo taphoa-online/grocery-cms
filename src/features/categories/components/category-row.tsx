@@ -83,6 +83,30 @@ function UpdatedAt({ iso, now }: { iso: string; now: Date }) {
   )
 }
 
+/** Bấm tên cũng mở khung sửa (DESIGN.md 2.4). */
+function NameButton({
+  name,
+  strong = false,
+  onClick,
+}: {
+  name: string
+  strong?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "rounded-sm text-left text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+        strong ? "text-body-strong" : "text-body"
+      )}
+    >
+      {name}
+    </button>
+  )
+}
+
 /** Một dòng của cây danh mục (DESIGN.md 2.4, 2.5). */
 export function CategoryRow({
   row,
@@ -90,6 +114,7 @@ export function CategoryRow({
   actions,
   handlers,
   flash,
+  active,
   onFlashEnd,
   onToggleExpanded,
 }: {
@@ -99,6 +124,8 @@ export function CategoryRow({
   handlers: RowActionHandlers
   /** Nháy nền brand-100 một lần (600ms) sau khi thêm/sửa — tắt khi giảm chuyển động. */
   flash: boolean
+  /** Dòng đang mở trong khung sửa: nền brand-100 (DESIGN.md 2.4). */
+  active: boolean
   onFlashEnd: () => void
   onToggleExpanded: (id: number) => void
 }) {
@@ -110,9 +137,11 @@ export function CategoryRow({
     <TableRow
       data-depth={row.depth}
       data-flash={flash || undefined}
+      aria-current={active || undefined}
       onAnimationEnd={flash ? onFlashEnd : undefined}
       className={cn(
         isRoot && "bg-brand-50 hover:bg-brand-100",
+        active && "bg-brand-100",
         flash && "animate-[row-flash_600ms_ease-out] motion-reduce:animate-none"
       )}
     >
@@ -138,7 +167,11 @@ export function CategoryRow({
             ) : (
               <span aria-hidden className="size-6 shrink-0" />
             )}
-            <span className="text-body-strong text-ink">{category.name}</span>
+            <NameButton
+              name={category.name}
+              strong
+              onClick={() => handlers.onEdit(category)}
+            />
             <span
               aria-label={t.categories.childCountLabel(
                 row.childCount,
@@ -155,7 +188,12 @@ export function CategoryRow({
         ) : (
           <>
             <LeafVein isLast={row.isLast} />
-            <span className="block pl-7 text-ink">{category.name}</span>
+            <span className="block pl-7">
+              <NameButton
+                name={category.name}
+                onClick={() => handlers.onEdit(category)}
+              />
+            </span>
           </>
         )}
       </TableCell>

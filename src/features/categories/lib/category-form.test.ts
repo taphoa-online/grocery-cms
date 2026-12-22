@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest"
 
+import { makeCategory } from "../test/category-fixtures"
 import {
   buildCreatePayload,
+  buildUpdatePayload,
   diffFormValues,
   emptyFormValues,
   isFormDirty,
   normalizeDescription,
   normalizeName,
+  toFormValues,
   utf16Length,
   validateCategoryForm,
 } from "./category-form"
@@ -213,5 +216,67 @@ describe("diffFormValues / isFormDirty", () => {
     expect(isFormDirty(initial, emptyFormValues(null))).toBe(false)
     expect(isFormDirty(initial, { ...initial, name: "a" })).toBe(true)
     expect(isFormDirty(initial, { ...initial, name: "" })).toBe(false)
+  })
+})
+
+describe("toFormValues", () => {
+  it('mô tả null → ""; giữ cha, hiển thị', () => {
+    expect(
+      toFormValues(
+        makeCategory({ id: 5, name: "Bia", parentId: 1, visible: false })
+      )
+    ).toEqual({ name: "Bia", description: "", parentId: 1, visible: false })
+  })
+
+  it("giữ mô tả nhiều dòng; gốc → parentId null", () => {
+    expect(
+      toFormValues(makeCategory({ id: 5, description: "a\nb" }))
+    ).toMatchObject({ description: "a\nb", parentId: null })
+  })
+})
+
+describe("buildUpdatePayload", () => {
+  it("đủ 5 trường, đã chuẩn hoá, kèm version", () => {
+    expect(
+      buildUpdatePayload(
+        values({
+          name: " Bánh  kẹo & Snack ",
+          description: "  ",
+          parentId: null,
+          visible: false,
+        }),
+        7
+      )
+    ).toEqual({
+      name: "Bánh kẹo & Snack",
+      description: null,
+      parentId: null,
+      visible: false,
+      version: 7,
+    })
+  })
+
+  it("version 0 vẫn gửi", () => {
+    expect(buildUpdatePayload(values({ parentId: 2 }), 0)).toMatchObject({
+      parentId: 2,
+      version: 0,
+    })
+  })
+
+  it("toFormValues rồi buildUpdatePayload không đổi dữ liệu", () => {
+    const c = makeCategory({
+      id: 5,
+      name: "Bia",
+      description: "Lon\nChai",
+      parentId: 1,
+      version: 3,
+    })
+    expect(buildUpdatePayload(toFormValues(c), c.version)).toEqual({
+      name: "Bia",
+      description: "Lon\nChai",
+      parentId: 1,
+      visible: true,
+      version: 3,
+    })
   })
 })

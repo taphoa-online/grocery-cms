@@ -6,6 +6,13 @@ import { afterAll, afterEach, beforeAll } from "vitest"
 
 import { server } from "@/test/msw-server"
 
+// jsdom chưa có ResizeObserver (Radix Switch đo kích thước bằng nó). Bản giả không làm gì là đủ cho test.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 // Request không có handler → lỗi ngay, để test không vô tình gọi mạng thật.
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }))
 
