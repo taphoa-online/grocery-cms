@@ -46,6 +46,16 @@ export function useUpdateCategory() {
   })
 }
 
+/** Xoá hẳn một danh mục (không có con). Thành công → tải lại cây. Không thử lại tự động. */
+export function useRemoveCategory() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => categoryApi.deleteCategory(id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+  })
+}
+
 /** "Tải bản mới nhất" khi xung đột: luôn gọi lại GET chi tiết (staleTime 0), không thử lại (research R6). */
 export function useFetchLatestCategory() {
   const queryClient = useQueryClient()
