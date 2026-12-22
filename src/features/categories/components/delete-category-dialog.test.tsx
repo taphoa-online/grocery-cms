@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
+import { MAIN_CONTENT_ID } from "@/components/layout/app-shell"
 import { t } from "@/locales"
 
 import { makeCategory, makeRoot } from "../test/category-fixtures"
@@ -63,6 +64,23 @@ describe("Xoá danh mục — US6", () => {
     expect(api.deletes).toEqual([12])
     expect(rowButton("Bia")).not.toBeInTheDocument()
     expect(rowButton("Nước ngọt")).toBeInTheDocument()
+  })
+
+  it("xoá xong: focus về vùng nội dung chính (nút ⋯ của dòng đã không còn)", async () => {
+    const user = userEvent.setup()
+    fakeCategoryServer(seed())
+    // Trang thật nằm trong <main> của AppShell; dựng một vùng tương tự để nhận focus.
+    const main = document.createElement("main")
+    main.id = MAIN_CONTENT_ID
+    main.tabIndex = -1
+    document.body.append(main)
+    renderCategoriesPage()
+
+    const dialog = await openDelete(user, "Bia")
+    await user.click(within(dialog).getByRole("button", { name: d.confirm }))
+
+    await waitFor(() => expect(main).toHaveFocus())
+    main.remove()
   })
 
   it("3. gốc còn con: mục Xoá khoá kèm lý do", async () => {

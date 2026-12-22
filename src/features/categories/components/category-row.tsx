@@ -98,7 +98,8 @@ function NameButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-sm text-left text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+        // Đệm dọc bù bằng lề âm: vùng bấm cao 32px mà dòng không cao thêm (DESIGN.md 2.10).
+        "-my-1.5 rounded-sm py-1.5 text-left text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
         strong ? "text-body-strong" : "text-body"
       )}
     >
@@ -126,7 +127,7 @@ function DragHandle({
       type="button"
       disabled={disabled}
       aria-label={t.categories.reorder.handle(name)}
-      className="inline-flex size-6 cursor-grab touch-none items-center justify-center rounded-sm text-ink-2 outline-none hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+      className="hit-area-24 inline-flex size-6 cursor-grab touch-none items-center justify-center rounded-sm text-ink-2 outline-none hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
     >
       <GripVerticalIcon aria-hidden className="size-4" />
     </button>
@@ -200,7 +201,7 @@ export function CategoryRow({
                 aria-expanded={row.expanded}
                 aria-label={t.categories.toggleChildren(category.name)}
                 onClick={() => onToggleExpanded(category.id)}
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-2 outline-none hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring"
+                className="hit-area-24 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-2 outline-none hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ChevronRightIcon
                   aria-hidden
