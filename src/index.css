@@ -133,3 +133,13 @@
     @apply bg-background text-body text-foreground antialiased;
   }
 }
+
+/* Thanh tiến độ mảnh (src/components/patterns/top-progress.tsx). */
+@keyframes top-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
