@@ -1,5 +1,5 @@
 ---
-version: 1.0
+version: 1.1
 name: grocery-design
 description: >
   Hệ thiết kế của Tạp hoá Online. Lõi thương hiệu (màu, chữ, hình khối, trạng thái) dùng chung cho
@@ -69,7 +69,8 @@ elevation:
 
 # DESIGN.md — Tạp hoá Online
 
-> Trạng thái: **đã duyệt 2026-12-22** (v1.0; các quyết định ở Phần 6). Token đã chuyển vào code:
+> Trạng thái: **đã duyệt 2026-12-22** (v1.1 — bổ sung quyết định 8–14 ở Phần 6 khi viết spec
+> `001-category-management`). Token đã chuyển vào code:
 > giá trị ở `src/styles/tokens.css`, class Tailwind ở `src/index.css`, biến thể nút/badge/ô nhập ở
 > `src/components/ui`.
 
@@ -221,8 +222,14 @@ Nhãn ở trên, 13px đậm 550. Gợi ý ở dưới, `caption` màu `ink-2`. 
 - Khung bo 12px, viền hairline, không bóng. Header nền `surface-2`, chữ `table-head` màu `ink-2`, dính khi cuộn.
 - Dòng cao 44px, kẻ ngang hairline, không kẻ dọc, không sọc ngựa vằn.
 - Hover dòng: nền `brand-50`. Dòng đang mở trong sheet: nền `brand-100`.
-- Hành động trong dòng: nút `⋯` (ghost icon) mở menu "Sửa", "Ẩn với khách"/"Hiện với khách", "Xoá".
-  Bấm vào tên cũng mở sheet sửa.
+- Hành động trong dòng: nút `⋯` (ghost icon) mở menu, chia nhóm bằng đường kẻ:
+  1. "Sửa", "Thêm danh mục con" (chỉ dòng gốc; khoá khi đủ 50 con)
+  2. "Chuyển lên", "Chuyển xuống" (khoá ở đầu/cuối cấp, kèm lý do)
+  3. "Ẩn với khách"/"Hiện với khách"
+  4. "Xoá" (chữ `danger-fg`; khoá khi còn con)
+
+  Bấm vào tên cũng mở sheet sửa. Mục bị khoá vẫn hiện trong menu, có lý do ngay dưới nhãn (không chỉ tooltip,
+  vì thiết bị cảm ứng không có hover).
 - Cột thời gian: hôm nay hiện giờ "09:30", trước đó hiện "22/12", tooltip hiện đầy đủ giờ địa phương.
 
 ### 2.5 Cây danh mục — điểm nhấn duy nhất của CMS
@@ -246,7 +253,9 @@ Nhãn ở trên, 13px đậm 550. Gợi ý ở dưới, `caption` màu `ink-2`. 
   - Bàn phím: focus tay nắm → Space để nhấc → ↑/↓ di chuyển → Space thả, Esc huỷ. Thông báo qua
     `aria-live`: "Đã chuyển Bia lên vị trí 1 trong Đồ uống".
   - Thả là lưu ngay (cập nhật lạc quan); thanh mảnh 2px `brand-600` chạy trên đầu bảng khi đang gửi.
-    Thất bại → trả về thứ tự cũ, xem 2.7.
+    Thất bại → trả về thứ tự cũ, xem 2.7. Thành công → tải lại cây nền để hiện thứ tự thật (lượt sau thắng).
+  - **Không cần kéo** (WCAG 2.2 tiêu chí 2.5.7): "Chuyển lên"/"Chuyển xuống" trong menu `⋯` làm cùng việc,
+    lưu cùng cách. Dưới 768px hoặc thiết bị cảm ứng (`pointer: coarse`) ẩn tay nắm ⠿, chỉ còn menu.
   - v1 không có tìm kiếm/lọc trên cây (Phần 6, quyết định 5) nên kéo thả luôn bật.
 - Danh mục con có `visible: true` nhưng cha ẩn: badge warning "Ẩn theo danh mục cha", tooltip
   "Khách không thấy vì Đồ uống đang ẩn".
@@ -274,6 +283,10 @@ Mở dạng sheet rộng 480px từ phải để cây vẫn thấy được phí
 └──────────────────────────────────────────┘
 ```
 
+- Mô tả là ô nhiều dòng (cao 3 dòng, tự giãn tới 8 dòng), giữ xuống dòng. Bộ đếm mô tả đếm sau NFC + cắt
+  khoảng trắng đầu cuối (không gộp khoảng trắng bên trong); bộ đếm tên đếm sau NFC + cắt + gộp.
+- Mở từ "Thêm danh mục con": tiêu đề "Thêm danh mục con", trường cha điền sẵn (vẫn đổi được).
+- Lưu thành công luôn đóng sheet (v1 không có "Lưu và thêm tiếp").
 - Danh mục đang có con: trường "Danh mục cha" khoá, gợi ý "Danh mục đang có 3 danh mục con nên
   phải là danh mục gốc".
 - Kiểm tra phía client trước khi gửi (bắt buộc, độ dài) và hiển thị khi rời ô hoặc khi bấm lưu;
@@ -302,6 +315,7 @@ Rẽ nhánh theo `code`, **không** theo `detail`. Bốn cách hiển thị:
 | `VALIDATION_FAILED` (400) | mọi form | Lỗi trường theo `errors[].field`; trường không có trên form → banner danger | Dùng `message` từ server nếu có, không thì câu theo `reason` |
 | `CATEGORY_NAME_DUPLICATED` (409) | tạo, sửa | Lỗi trường "Tên" | "Tên này đã có ở một danh mục khác. Đổi tên để tiếp tục." |
 | `CATEGORY_VERSION_CONFLICT` (409) | sửa | Banner **info** đầu sheet, giữ nguyên dữ liệu đang nhập cho tới khi bấm nút | "Danh mục này vừa được người khác thay đổi." · nút "Tải bản mới nhất" (thay toàn bộ giá trị form bằng bản mới, liệt kê các trường đã khác so với bản đang nhập). v1 không gộp từng trường |
+| `CATEGORY_VERSION_CONFLICT` (409) | ẩn/hiện từ menu dòng | **Không tự gửi lại.** Toast info + tải lại cây + dòng nháy `brand-100`. Nếu bản mới đã đúng trạng thái muốn → toast success thay vì info | "Bia vừa được người khác thay đổi. Kiểm tra lại rồi thao tác lần nữa." / "Bia đã được ẩn." |
 | `CATEGORY_IN_USE` (409) | xoá | Banner danger trong dialog xoá, nút Xoá bị khoá | "Còn danh mục con bên trong. Chuyển hoặc xoá chúng trước." |
 | `CATEGORY_PARENT_NOT_FOUND` (422) | tạo, sửa | Lỗi trường "Danh mục cha" + tải lại cây | "Danh mục cha này không còn nữa. Chọn danh mục khác." |
 | `CATEGORY_INVALID_PARENT` (422) | tạo, sửa | Lỗi trường "Danh mục cha" | "Chỉ chọn được danh mục gốc làm danh mục cha." |
@@ -381,10 +395,12 @@ hoặc dùng chung qua gói sau này.
 | `flattenCategoryTree(tree, expanded)` | cây → mảng dòng `{ id, depth, isLastChild, hasChildren, childCount, hiddenByParent }` | cây rỗng; gốc không con; gốc thu gọn; con cuối (`isLastChild` cho gân lá); `expanded` thiếu id → coi như mở |
 | `needsHideConfirmation(node, nextVisible)` | → `{ confirm: boolean, visibleChildCount }` | gốc còn con đang hiện + tắt → hỏi; gốc không con / con đều ẩn → không; danh mục con → không; bật hiện → không |
 | `effectiveVisibility(node, parent)` | → `'visible' \| 'hidden' \| 'hidden-by-parent'` | gốc ẩn/hiện; con hiện + cha ẩn; con ẩn + cha ẩn; parent null |
-| `moveWithinLevel(ids, fromIndex, toIndex)` | → `orderedIds` mới cho `PUT /order` | đầu/cuối; cùng vị trí; chỉ số ngoài phạm vi; mảng 1 phần tử |
+| `moveWithinLevel(ids, fromIndex, toIndex)` | → `orderedIds` mới cho `PUT /order` (dùng cho kéo thả, bàn phím và "Chuyển lên/xuống") | đầu/cuối; cùng vị trí; chỉ số ngoài phạm vi; mảng 1 phần tử |
+| `rowMenuState(row, level)` | → mục menu dòng nào bật/khoá kèm lý do | dòng đầu/cuối cấp; cấp 1 phần tử; gốc 50/50 con; còn con → khoá Xoá; dòng con không có "Thêm danh mục con" |
+| `toggleConflictOutcome(intendedVisible, latest)` | xung đột khi ẩn/hiện từ menu → `'already-applied' \| 'changed'` | bản mới đã đúng ý; bản mới khác ý; `latest` null (đã bị xoá) |
 | `buildCategoryPayload(formValues, mode, version?)` | → body POST/PUT; mô tả rỗng → `null` | tạo vs sửa; thiếu version khi sửa; mô tả chỉ khoảng trắng; parentId "" → null |
 | `parentOptions(tree, editingId)` | → lựa chọn cha kèm `disabled` + lý do | loại chính nó; gốc đủ 50 con; danh mục đang có con → khoá trường |
-| `utf16Length(normalized)` + `normalizeName(s)` | đếm ký tự giống backend (NFC, cắt/gộp khoảng trắng) | emoji ngoài BMP = 2; tổ hợp dấu NFD → NFC; chuỗi rỗng; toàn khoảng trắng; đúng 100/101 |
+| `utf16Length(normalized)` + `normalizeName(s)` + `normalizeDescription(s)` | đếm ký tự giống backend (tên: NFC, cắt/gộp khoảng trắng; mô tả: NFC, chỉ cắt đầu cuối, giữ xuống dòng; rỗng → null) | emoji ngoài BMP = 2; tổ hợp dấu NFD → NFC; chuỗi rỗng; toàn khoảng trắng; đúng 100/101 và 500/501; mô tả có dòng trống ở đầu/cuối và giữa |
 
 > Công cụ test đã có: Vitest + Testing Library + MSW (xem `CLAUDE.md`).
 
@@ -401,3 +417,10 @@ hoặc dùng chung qua gói sau này.
 | 5 | Tìm kiếm/lọc trên cây | Không có ở v1; kéo thả luôn bật. Xem lại khi số danh mục thực tế lớn. |
 | 6 | Giao diện tối | Ngoài phạm vi v1. |
 | 7 | Logo / tên thương hiệu | Chưa chốt — tạm "Tạp hoá CMS" ở thanh bên; đổi khi có tên chính thức. |
+| 8 | Xung đột khi ẩn/hiện từ menu dòng | Không tự gửi lại; báo + tải lại cây; bản mới đã đúng ý thì báo đã xong (mục 2.7). |
+| 9 | Sắp xếp không cần kéo / trên cảm ứng | "Chuyển lên"/"Chuyển xuống" trong menu dòng, mọi thiết bị (WCAG 2.2 — 2.5.7); kéo thả chỉ màn hình rộng (mục 2.5). |
+| 10 | Mô tả nhiều dòng | Có; giữ xuống dòng (khớp backend) (mục 2.6). |
+| 11 | "Thêm danh mục con" trên dòng gốc | Có, điền sẵn cha, khoá khi đủ 50 con (mục 2.4). |
+| 12 | "Lưu và thêm tiếp" | Không ở v1. |
+| 13 | Nhớ trạng thái thu gọn/mở | Không ở v1; mặc định mở tất cả. |
+| 14 | Thứ tự bị ghi đè khi hai người cùng sắp | Chấp nhận "lượt sau thắng" ở v1; tải lại cây sau mỗi lần lưu thứ tự. |
