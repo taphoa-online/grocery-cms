@@ -319,7 +319,7 @@ Rẽ nhánh theo `code`, **không** theo `detail`. Bốn cách hiển thị:
 | `CATEGORY_IN_USE` (409) | xoá | Banner danger trong dialog xoá, nút Xoá bị khoá | "Còn danh mục con bên trong. Chuyển hoặc xoá chúng trước." |
 | `CATEGORY_PARENT_NOT_FOUND` (422) | tạo, sửa | Lỗi trường "Danh mục cha" + tải lại cây | "Danh mục cha này không còn nữa. Chọn danh mục khác." |
 | `CATEGORY_INVALID_PARENT` (422) | tạo, sửa | Lỗi trường "Danh mục cha" | "Chỉ chọn được danh mục gốc làm danh mục cha." |
-| `CATEGORY_LIMIT_REACHED` (422) | tạo, sửa | Banner warning | "Đã đạt tối đa {max} danh mục ở đây. Xoá bớt hoặc chọn danh mục cha khác." |
+| `CATEGORY_LIMIT_REACHED` (422) | tạo, sửa | Banner warning + tải lại cây (bộ đếm cập nhật) | "Đã đạt giới hạn số danh mục (tối đa 500 danh mục, 50 danh mục con mỗi danh mục gốc). Xoá bớt hoặc chọn danh mục cha khác." — không dùng số trong `detail` vì CMS không đọc `detail` |
 | `CATEGORY_ORDER_INVALID` (422) | sắp xếp | Toast danger, trả thứ tự cũ, tải lại cây | "Danh sách vừa thay đổi nên chưa sắp xếp được. Đã tải lại, hãy thử lại." |
 | `CATEGORY_NOT_FOUND` (404) | sửa, xoá | Banner danger thay nội dung sheet + tải lại cây | "Danh mục này đã bị xoá." · nút "Đóng" |
 | Mạng / 5xx / không phải problem+json | mọi thao tác | Toast danger, giữ dữ liệu form | "Chưa lưu được do lỗi kết nối. Thử lại sau ít phút." · nút "Thử lại" |
