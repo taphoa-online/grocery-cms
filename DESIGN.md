@@ -318,7 +318,7 @@ Rẽ nhánh theo `code`, **không** theo `detail`. Bốn cách hiển thị:
 | `CATEGORY_VERSION_CONFLICT` (409) | ẩn/hiện từ menu dòng | **Không tự gửi lại.** Toast info + tải lại cây + dòng nháy `brand-100`. Nếu bản mới đã đúng trạng thái muốn → toast success thay vì info | "Bia vừa được người khác thay đổi. Kiểm tra lại rồi thao tác lần nữa." / "Bia đã được ẩn." |
 | `CATEGORY_IN_USE` (409) | xoá | Banner danger trong dialog xoá, nút Xoá bị khoá | "Còn danh mục con bên trong. Chuyển hoặc xoá chúng trước." |
 | `CATEGORY_PARENT_NOT_FOUND` (422) | tạo, sửa | Lỗi trường "Danh mục cha" + tải lại cây | "Danh mục cha này không còn nữa. Chọn danh mục khác." |
-| `CATEGORY_INVALID_PARENT` (422) | tạo, sửa | Lỗi trường "Danh mục cha" | "Chỉ chọn được danh mục gốc làm danh mục cha." |
+| `CATEGORY_INVALID_PARENT` (422) | tạo, sửa | Lỗi trường "Danh mục cha" + tải lại cây (cha có thể vừa thành danh mục con) | "Chỉ chọn được danh mục gốc làm danh mục cha." |
 | `CATEGORY_LIMIT_REACHED` (422) | tạo, sửa | Banner warning + tải lại cây (bộ đếm cập nhật) | "Đã đạt giới hạn số danh mục (tối đa 500 danh mục, 50 danh mục con mỗi danh mục gốc). Xoá bớt hoặc chọn danh mục cha khác." — không dùng số trong `detail` vì CMS không đọc `detail` |
 | `CATEGORY_ORDER_INVALID` (422) | sắp xếp | Toast danger, trả thứ tự cũ, tải lại cây | "Danh sách vừa thay đổi nên chưa sắp xếp được. Đã tải lại, hãy thử lại." |
 | `CATEGORY_NOT_FOUND` (404) | sửa, xoá | Banner danger thay nội dung sheet + tải lại cây | "Danh mục này đã bị xoá." · nút "Đóng" |
