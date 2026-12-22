@@ -2,6 +2,7 @@ import { findCategory } from "./category-tree"
 import { MAX_CHILDREN } from "./limits"
 import type {
   ActionState,
+  AdminCategory,
   CategoryRow,
   CategoryTree,
   DisabledReason,
@@ -87,4 +88,22 @@ export function parentOptions(
       }
     })
   return { locked: false, options }
+}
+
+/**
+ * Có hỏi xác nhận trước khi ẩn không (DESIGN.md 2.6): chỉ khi ẩn một danh mục **gốc đang hiện** còn danh mục
+ * con đang hiện — các con đó cũng sẽ không hiện với khách. Ẩn con, hiện lại, hoặc gốc đã ẩn → không hỏi.
+ */
+export function needsHideConfirmation(
+  category: AdminCategory,
+  nextVisible: boolean
+): { confirm: false } | { confirm: true; visibleChildCount: number } {
+  if (nextVisible || !category.visible || category.parentId !== null)
+    return { confirm: false }
+  const visibleChildCount = (category.children ?? []).filter(
+    (c) => c.visible
+  ).length
+  return visibleChildCount > 0
+    ? { confirm: true, visibleChildCount }
+    : { confirm: false }
 }

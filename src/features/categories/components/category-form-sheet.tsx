@@ -38,7 +38,7 @@ import {
   useFetchLatestCategory,
   useUpdateCategory,
 } from "../api/use-category-mutations"
-import { parentOptions } from "../lib/category-actions"
+import { needsHideConfirmation, parentOptions } from "../lib/category-actions"
 import { CATEGORY_ERROR_CODES, mapCategoryError } from "../lib/category-errors"
 import {
   buildCreatePayload,
@@ -53,7 +53,9 @@ import {
   validateCategoryForm,
 } from "../lib/category-form"
 import { DESCRIPTION_MAX, MAX_CHILDREN, NAME_MAX } from "../lib/limits"
+import { findCategory } from "../lib/category-tree"
 import { toApiErrorLike } from "../lib/to-api-error"
+import { HideCategoryDialog } from "./hide-category-dialog"
 import type {
   AdminCategory,
   CategoryErrorKey,
@@ -176,6 +178,8 @@ export function CategoryFormSheet({
   const [phase, setPhase] = useState<Phase>("input")
   const [changed, setChanged] = useState<CategoryFormField[] | null>(null)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  /** Số con đang hiện khi hỏi xác nhận ẩn gốc; `null` = không hỏi. */
+  const [hideAsk, setHideAsk] = useState<number | null>(null)
   const inFlight = useRef(false)
   const fieldRefs = useRef<Partial<Record<CategoryFormField, HTMLElement>>>({})
 
@@ -293,6 +297,15 @@ export function CategoryFormSheet({
     if (Object.keys(found).length > 0) {
       focusFirst(found)
       return
+    }
+    // Tắt "Hiển thị với khách" của gốc còn con đang hiện → hỏi trước khi lưu (theo cây mới nhất).
+    if (mode.kind === "edit") {
+      const current = findCategory(tree, mode.id)?.category
+      const ask = current && needsHideConfirmation(current, values.visible)
+      if (ask && ask.confirm) {
+        setHideAsk(ask.visibleChildCount)
+        return
+      }
     }
     send(values, version)
   }
@@ -558,6 +571,18 @@ export function CategoryFormSheet({
           {phase === "gone" ? gone : form}
         </SheetContent>
       </Sheet>
+
+      {hideAsk !== null && (
+        <HideCategoryDialog
+          name={normalizeName(values.name)}
+          visibleChildCount={hideAsk}
+          onCancel={() => setHideAsk(null)}
+          onConfirm={() => {
+            setHideAsk(null)
+            send(values, version)
+          }}
+        />
+      )}
 
       <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
         <AlertDialogContent>

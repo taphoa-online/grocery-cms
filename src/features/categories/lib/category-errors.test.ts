@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest"
 import type { FieldError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 
+import { makeCategory } from "../test/category-fixtures"
 import {
   mapCategoryError,
   mapFieldErrors,
+  toggleConflictOutcome,
   type ApiErrorLike,
 } from "./category-errors"
 import type {
@@ -424,5 +426,18 @@ describe("mapCategoryError", () => {
     const a = { ...err("CATEGORY_LIMIT_REACHED"), detail: "max 500" }
     const b = { ...err("CATEGORY_LIMIT_REACHED"), detail: "max 50" }
     expect(mapCategoryError(a, "create")).toEqual(mapCategoryError(b, "create"))
+  })
+})
+
+describe("toggleConflictOutcome", () => {
+  it.each([
+    [false, makeCategory({ id: 1, visible: false }), "already-applied"],
+    [true, makeCategory({ id: 1, visible: true }), "already-applied"],
+    [false, makeCategory({ id: 1, visible: true }), "changed"],
+    [true, makeCategory({ id: 1, visible: false }), "changed"],
+    [false, null, "gone"],
+    [true, null, "gone"],
+  ] as const)("ý muốn %s, bản mới %j → %s", (intended, latest, expected) => {
+    expect(toggleConflictOutcome(intended, latest)).toBe(expected)
   })
 })

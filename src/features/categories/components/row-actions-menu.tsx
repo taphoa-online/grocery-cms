@@ -6,6 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { t } from "@/locales"
@@ -15,6 +16,7 @@ import type { ActionState, AdminCategory, RowActions } from "../lib/types"
 export type RowActionHandlers = {
   onEdit: (category: AdminCategory) => void
   onAddChild: (category: AdminCategory) => void
+  onToggleVisibility: (category: AdminCategory, next: boolean) => void
 }
 
 const reasonOf = (state: ActionState) =>
@@ -33,7 +35,7 @@ export function RowActionsMenu({
   actions: RowActions
   handlers: RowActionHandlers
 }) {
-  const { edit, addChild } = actions
+  const { edit, addChild, toggleVisibility } = actions
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -63,6 +65,20 @@ export function RowActionsMenu({
               {t.categories.menu.addChild}
             </DropdownMenuItem>
           )}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            disabled={!toggleVisibility.enabled}
+            reason={reasonOf(toggleVisibility)}
+            onSelect={() =>
+              handlers.onToggleVisibility(category, toggleVisibility.next)
+            }
+          >
+            {toggleVisibility.next
+              ? t.categories.menu.show
+              : t.categories.menu.hide}
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
