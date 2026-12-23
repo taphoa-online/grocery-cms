@@ -26,6 +26,8 @@ export type ApiErrorInfo = {
   fieldErrors: readonly FieldError[]
   /** Mã tra cứu log để người dùng gửi khi báo lỗi. */
   traceId: string | null
+  /** Số giây phải chờ (header `Retry-After`, vd. 429 tạm khoá đăng nhập); không có → null. */
+  retryAfterSeconds?: number | null
 }
 
 /** Mọi lỗi gọi API đều được đổi thành ApiError (xem interceptors.ts). */
@@ -36,6 +38,7 @@ export class ApiError extends Error {
   readonly detail: string | null
   readonly fieldErrors: readonly FieldError[]
   readonly traceId: string | null
+  readonly retryAfterSeconds: number | null
 
   constructor(info: ApiErrorInfo, options?: { cause?: unknown }) {
     super(`${info.status} ${info.code}`, options)
@@ -46,6 +49,7 @@ export class ApiError extends Error {
     this.detail = info.detail
     this.fieldErrors = info.fieldErrors
     this.traceId = info.traceId
+    this.retryAfterSeconds = info.retryAfterSeconds ?? null
   }
 }
 

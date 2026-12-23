@@ -61,3 +61,14 @@ export function formatUpdatedAt(
     return { short: hm, full }
   return { short: dm, full }
 }
+
+/** Giờ trong ngày "HH:mm" theo giờ `timeZone` (vd. giờ thử lại khi tạm khoá đăng nhập). Không hợp lệ → null. */
+export function formatTimeOfDay(
+  at: number | Date,
+  timeZone: string = DISPLAY_TIME_ZONE
+): string | null {
+  const date = typeof at === "number" ? new Date(at) : at
+  if (Number.isNaN(date.getTime())) return null
+  const parts = partsIn(date, timeZone)
+  return `${parts.hour}:${parts.minute}`
+}
