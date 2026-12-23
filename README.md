@@ -43,7 +43,11 @@ http://localhost:8080 — chạy `grocery-backend` trước (xem README của re
 
 | Biến | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| `VITE_API_BASE_URL` | Có | Gốc API: `/api` khi dev (qua proxy), hoặc URL http(s) của backend khi triển khai |
+| `VITE_API_BASE_URL` | Có | Gốc API. Dùng `/api` ở mọi môi trường: dev đi qua proxy Vite, production đi qua reverse proxy cùng origin với CMS |
+
+**Production**: CMS và API phải **cùng origin** và chạy **HTTPS**; reverse proxy chuyển tiếp `/api` sang backend.
+Trỏ `VITE_API_BASE_URL` sang domain khác thì không đăng nhập được: cookie `admin_refresh` là `SameSite=Strict` +
+`Secure`, và backend không bật CORS.
 
 Biến `VITE_*` được nhúng vào JavaScript gửi cho trình duyệt: không đặt secret ở đây.
 
