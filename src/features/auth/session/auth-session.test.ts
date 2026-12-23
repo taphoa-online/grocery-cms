@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/api-error"
 import type { AuthApi } from "../api/auth-api"
 import type { AuthState } from "../lib/auth-state"
 import type { Session } from "../lib/types"
+import { createFakeChannelHub } from "../test/fake-channel"
 import { createAuthSession } from "./auth-session"
 
 const session = (token = "t1"): Session => ({
@@ -435,5 +436,94 @@ describe("createAuthSession — gia hạn chủ động", () => {
     h.store.endLocally("logged-out")
 
     expect(h.timers).toEqual([])
+  })
+})
+
+describe("createAuthSession — đăng xuất và đồng bộ tab", () => {
+  function tab(
+    hub: ReturnType<typeof createFakeChannelHub>,
+    logout: () => Promise<unknown> = async () => undefined
+  ) {
+    const onSessionEnded = vi.fn()
+    const clearTimer = vi.fn()
+    const authApi = {
+      logout: vi.fn(logout),
+    } as unknown as AuthApi & { logout: ReturnType<typeof vi.fn> }
+    const store = createAuthSession({
+      authApi,
+      clock: () => 0,
+      onSessionEnded,
+      initialState: { status: "signed-in", session: session() },
+      channel: hub.channel(),
+      setTimer: () => "timer-1",
+      clearTimer,
+    })
+    // Lần signIn để có hẹn giờ thật sự (trạng thái đầu không hẹn).
+    store.signIn(session("t2"))
+    return { store, authApi, onSessionEnded, clearTimer }
+  }
+
+  it("logout → gọi /logout, signed-out lý do logged-out, xoá cache, huỷ hẹn giờ", async () => {
+    const hub = createFakeChannelHub()
+    const a = tab(hub)
+
+    await a.store.logout()
+
+    expect(a.authApi.logout).toHaveBeenCalledTimes(1)
+    expect(a.store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "logged-out",
+    })
+    expect(a.onSessionEnded).toHaveBeenCalledTimes(1)
+    expect(a.clearTimer).toHaveBeenCalled()
+  })
+
+  it("/logout lỗi → vẫn signed-out", async () => {
+    const hub = createFakeChannelHub()
+    const a = tab(hub, async () => {
+      throw apiError(0, "NETWORK_ERROR")
+    })
+
+    await a.store.logout()
+
+    expect(a.store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "logged-out",
+    })
+  })
+
+  it("tab A đăng xuất → tab B signed-out ngay, không gọi máy chủ", async () => {
+    const hub = createFakeChannelHub()
+    const a = tab(hub)
+    const b = tab(hub)
+
+    await a.store.logout()
+
+    expect(b.store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "logged-out",
+    })
+    expect(b.authApi.logout).not.toHaveBeenCalled()
+    expect(b.onSessionEnded).toHaveBeenCalledTimes(1)
+  })
+
+  it("tin không hợp lệ trên kênh → bỏ qua", () => {
+    const hub = createFakeChannelHub()
+    const b = tab(hub)
+    const sender = hub.channel()
+
+    sender.post({ type: "login" } as unknown as { type: "logout" })
+
+    expect(b.store.getSnapshot().status).toBe("signed-in")
+  })
+
+  it("chưa đăng nhập → logout không gọi máy chủ", async () => {
+    const hub = createFakeChannelHub()
+    const a = tab(hub)
+    a.store.endLocally("none")
+
+    await a.store.logout()
+
+    expect(a.authApi.logout).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,6 @@
 import { createQueryClient } from "@/app/query-client"
 import { createAuthApi } from "@/features/auth/api/auth-api"
+import { createAuthChannel } from "@/features/auth/session/auth-channel"
 import { createAuthSession } from "@/features/auth/session/auth-session"
 import { authBridge } from "@/lib/api/client"
 
@@ -14,6 +15,7 @@ export const authSession = createAuthSession({
   clock: Date.now,
   onSessionEnded: () => queryClient.clear(),
   initialState: { status: "signed-out", reason: "none" },
+  channel: createAuthChannel(),
 })
 
 authBridge.connect(authSession)

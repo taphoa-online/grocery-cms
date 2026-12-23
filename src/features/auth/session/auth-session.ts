@@ -3,6 +3,7 @@ import type { RecoverResult } from "@/lib/api/auth-bridge"
 import { createSingleFlight } from "@/lib/async/single-flight"
 
 import type { AuthApi } from "../api/auth-api"
+import { parseAuthChannelMessage } from "../lib/channel-message"
 import {
   authReducer,
   type AuthEvent,
@@ -19,6 +20,7 @@ import {
 } from "../lib/refresh-policy"
 import { toSession } from "../lib/session-mapping"
 import type { LoginBody, Session } from "../lib/types"
+import type { AuthChannel } from "./auth-channel"
 
 type TimerHandle = unknown
 
@@ -35,10 +37,12 @@ export type AuthSessionDeps = {
   clearTimer?: (handle: TimerHandle) => void
   /** Lần tương tác gần nhất (gia hạn chủ động, Q2). Không có → không gia hạn chủ động. */
   tracker?: { lastInteractionAt(): number | null }
+  /** Kênh giữa các tab: phát / nhận tin đăng xuất (Q3). */
+  channel?: AuthChannel
 }
 
-/** Phản hồi đăng nhập / gia hạn thiếu trường bắt buộc. */
-function unexpectedResponse(): ApiError {
+/** Phản hồi đăng nhập / gia hạn / `/me` thiếu trường bắt buộc. */
+export function unexpectedResponse(): ApiError {
   return new ApiError({
     status: 200,
     code: CLIENT_ERROR_CODES.unexpectedResponse,
@@ -72,6 +76,7 @@ export function createAuthSession({
   clearTimer = (handle) =>
     clearTimeout(handle as ReturnType<typeof setTimeout>),
   tracker,
+  channel,
 }: AuthSessionDeps) {
   let state = initialState
   let timer: TimerHandle | null = null
@@ -159,6 +164,12 @@ export function createAuthSession({
     return outcome
   })
 
+  // Tab khác đăng xuất → kết thúc phiên ở đây ngay, không gọi máy chủ (phiên đã bị thu hồi).
+  channel?.subscribe((data) => {
+    if (parseAuthChannelMessage(data))
+      dispatch({ type: "SESSION_ENDED", reason: "logged-out" })
+  })
+
   return {
     getSnapshot: (): AuthState => state,
     subscribe(listener: () => void) {
@@ -193,6 +204,21 @@ export function createAuthSession({
 
     signIn(session: Session) {
       dispatch({ type: "SIGNED_IN", session })
+    },
+
+    /**
+     * Đăng xuất (FR-022): gọi máy chủ thu hồi phiên; thành công hay lỗi đều kết thúc phiên phía trang và báo các
+     * tab khác. Việc chuyển sang trang đăng nhập do RequireAuth làm theo trạng thái.
+     */
+    async logout(): Promise<void> {
+      if (state.status !== "signed-in") return
+      try {
+        await authApi.logout()
+      } catch {
+        // Mất mạng / máy chủ lỗi: vẫn xoá phía trang, không giữ trạng thái nửa đăng nhập.
+      }
+      dispatch({ type: "SESSION_ENDED", reason: "logged-out" })
+      channel?.post({ type: "logout" })
     },
 
     /** Kết thúc phiên phía trang (không gọi máy chủ). */
