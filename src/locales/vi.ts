@@ -31,6 +31,8 @@ export const vi = {
     loading: "Đang tải",
     traceId: (id: string) => `Mã tra cứu: ${id}`,
     copyTraceId: "Sao chép mã tra cứu",
+    /** Tiền Việt Nam; `amount` đã có dấu phân cách. */
+    vnd: (amount: string) => `${amount}đ`,
     /** Bộ đếm ký tự dưới ô nhập. */
     counter: (count: number, max: number) => `${count}/${max}`,
     counterLabel: (count: number, max: number) =>
@@ -305,6 +307,34 @@ export const vi = {
       connection: "Chưa lưu được do lỗi kết nối. Thử lại sau ít phút.",
       server: "Hệ thống đang gặp lỗi nên chưa lưu được. Thử lại sau ít phút.",
       loadFailed: "Chưa tải được danh sách danh mục.",
+      forbidden: FORBIDDEN,
+    },
+  },
+
+  products: {
+    /** Câu lỗi theo khoá của mapProductError. */
+    errors: {
+      validationFailed:
+        "Dữ liệu chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.",
+      actionInvalid:
+        "Thao tác chưa hợp lệ với dữ liệu hiện tại. Tải lại trang rồi thử lại.",
+      nameDuplicated:
+        "Tên này đã có ở một sản phẩm khác. Mở trang sửa để đổi tên.",
+      skuDuplicated:
+        "SKU này đã có ở một sản phẩm khác. Mở trang sửa để đổi SKU.",
+      barcodeDuplicated:
+        "Mã vạch này đã có ở một sản phẩm khác. Mở trang sửa để đổi mã vạch.",
+      categoryNotFound:
+        "Danh mục của sản phẩm không còn nữa. Mở trang sửa để chọn danh mục khác.",
+      notFound: "Sản phẩm này đã bị xoá.",
+      orderInvalid:
+        "Ảnh vừa thay đổi nên chưa sắp xếp được. Đã tải lại, hãy thử lại.",
+      imageNotFound: "Ảnh này đã được gỡ trước đó.",
+      connection: "Chưa lưu được do lỗi kết nối. Thử lại sau ít phút.",
+      createUncertain:
+        "Chưa nhận được phản hồi nên không chắc sản phẩm đã được tạo. Kiểm tra danh sách trước khi thử lại.",
+      server: "Hệ thống đang gặp lỗi nên chưa lưu được. Thử lại sau ít phút.",
+      loadFailed: "Chưa tải được dữ liệu sản phẩm.",
       forbidden: FORBIDDEN,
     },
   },

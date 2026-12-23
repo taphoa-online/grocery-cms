@@ -1,4 +1,4 @@
-import type { AxiosInstance, AxiosResponse } from "axios"
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios"
 
 import { createAuthBridge } from "@/lib/api/auth-bridge"
 import { createHttp } from "@/lib/api/http"
@@ -8,6 +8,24 @@ export type RequestOptions = {
   params?: Record<string, unknown>
   /** Truyền `signal` từ queryFn của TanStack Query để huỷ request khi không còn cần. */
   signal?: AbortSignal
+  /** Thời gian chờ riêng của request (vd. tải ảnh lên); bỏ trống → mặc định của `createHttp`. */
+  timeoutMs?: number
+  /** Tiến độ gửi body, 0–1; `null` khi trình duyệt không biết tổng dung lượng. */
+  onUploadProgress?: (fraction: number | null) => void
+}
+
+function toConfig(options: RequestOptions = {}): AxiosRequestConfig {
+  const { params, signal, timeoutMs, onUploadProgress } = options
+  return {
+    params,
+    signal,
+    // Không truyền khoá `timeout: undefined`: sẽ ghi đè mặc định.
+    ...(timeoutMs === undefined ? {} : { timeout: timeoutMs }),
+    ...(onUploadProgress && {
+      onUploadProgress: ({ loaded, total }) =>
+        onUploadProgress(total ? Math.min(loaded / total, 1) : null),
+    }),
+  }
 }
 
 function unwrap<T>(response: AxiosResponse<T>): T {
@@ -19,13 +37,13 @@ function unwrap<T>(response: AxiosResponse<T>): T {
 export function createApi(http: AxiosInstance) {
   return {
     get: <T>(url: string, options?: RequestOptions) =>
-      http.get<T>(url, options).then(unwrap),
+      http.get<T>(url, toConfig(options)).then(unwrap),
     post: <T>(url: string, body?: unknown, options?: RequestOptions) =>
-      http.post<T>(url, body, options).then(unwrap),
+      http.post<T>(url, body, toConfig(options)).then(unwrap),
     put: <T>(url: string, body?: unknown, options?: RequestOptions) =>
-      http.put<T>(url, body, options).then(unwrap),
+      http.put<T>(url, body, toConfig(options)).then(unwrap),
     delete: <T = void>(url: string, options?: RequestOptions) =>
-      http.delete<T>(url, options).then(unwrap),
+      http.delete<T>(url, toConfig(options)).then(unwrap),
   }
 }
 
