@@ -32,12 +32,13 @@ src/
   components/
     ui/           component shadcn đã chỉnh theo DESIGN.md (button, badge, input, label)
     layout/       AppShell (thanh bên + main), PageHeader
-    patterns/     khối dùng lại giữa các màn hình (EmptyState, InlineBanner, TopProgress, notify…)
+    patterns/     khối dùng lại giữa các màn hình (EmptyState, InlineBanner, Card, Pagination, useLeaveGuard, notify…)
   features/<f>/   mỗi tính năng: api/ (gọi API + query key), components/, lib/ (hàm pure), pages/,
                   test/ (fixture + render trang + máy chủ MSW giả của tính năng; vd. categories/test/)
+    products/     sản phẩm: danh sách, trang tạo / sửa, tồn kho, ảnh
     auth/         đăng nhập: thêm session/ (store phiên ngoài React, kênh giữa các tab, hook useAuth)
   pages/          trang không thuộc tính năng nào (Tổng quan, 404, trang lỗi)
-  lib/            api/ (axios, interceptor, ApiError), env/, utils.ts (cn), error-message.ts
+  lib/            api/ (axios, interceptor, ApiError), env/, utils.ts (cn), money.ts, pagination.ts, asset-url.ts…
   locales/        vi.ts — toàn bộ chữ hiển thị
   styles/         tokens.css — token thiết kế
   test/           setup.ts, msw-server.ts
@@ -65,7 +66,12 @@ src/
   từng màn hình. 429: thời gian chờ đọc ở `ApiError.retryAfterSeconds`, không đọc trong `detail`.
 - **TanStack Query**: mỗi feature một factory query key (`categoryKeys.all`, `categoryKeys.tree()`…) trong
   `features/<f>/api/`; queryFn truyền `signal` vào `api.get`; mutation thành công thì
-  `invalidateQueries({ queryKey: <f>Keys.all })`. Mặc định ở `src/app/query-client.ts`.
+  `invalidateQueries({ queryKey: <f>Keys.all })`. Mặc định ở `src/app/query-client.ts`. Ngoại lệ: sản phẩm chỉ làm cũ
+  `productKeys.lists()` và tự ghi chi tiết vào cache (`mergeProduct`), để không tải lại form đang sửa.
+- **Sản phẩm**: thông tin và tồn kho có `version` **riêng**, lưu hai đường khác nhau. Danh sách không trả `description` →
+  ẩn/hiện từ danh sách phải đọc chi tiết rồi mới `PUT`, nếu không sẽ xoá mất mô tả.
+- **Tải ảnh**: từng tệp một theo hàng đợi (`lib/upload-queue.ts`), kiểm loại và 5MB trước khi gửi. Mất phản hồi thì đọc lại
+  ảnh rồi mới cho thử lại, không tự gửi lại. Tải ảnh và sắp xếp / gỡ khoá lẫn nhau (máy chủ đòi đủ mọi id khi sắp xếp).
 - **Route**: khai báo ở `src/app/routes.tsx`, đường dẫn ở `paths.ts` (tiếng Anh, không dấu). Import từ
   `react-router` và `react-router/dom` (bản 8 không còn `react-router-dom`). Trang quản trị mới đặt dưới
   `RequireAuth`. `lazy` viết dạng hàm (`async () => ({ Component })`): dạng object bị react-router sửa tại chỗ,
@@ -81,8 +87,8 @@ src/
   `src/locales` (trừ test và dữ liệu giả); chữ không dấu thì review bắt. Test lấy chữ từ `t` để sửa câu
   không làm vỡ test. Thời gian hiển thị giờ Việt Nam (API trả UTC).
 - **Thông báo**: toast gọi `notify.*` (`src/components/patterns/notify.ts`), không gọi `sonner` trực tiếp.
-- **Kéo thả**: chỉ `src/features/categories/components/sortable-level.tsx` được import `@dnd-kit/*` (ESLint
-  chặn nơi khác); thứ tự mới tính bằng hàm pure, không dùng helper `move` của thư viện.
+- **Kéo thả**: chỉ `categories/components/sortable-level.tsx` và `products/components/sortable-images.tsx` được import
+  `@dnd-kit/*` (ESLint chặn nơi khác); thứ tự mới tính bằng hàm pure, không dùng helper `move` của thư viện.
 - **Vùng bấm** (DESIGN.md 2.10): nút icon 24px thêm `hit-area-24` (≥ 32px chuột, ≥ 44px cảm ứng, không đổi
   bố cục); nút `size="icon"` tự lên 44px khi `pointer: coarse`.
 - **Bảo mật**: không secret trong code hay `VITE_*` (lộ ra trình duyệt); không `dangerouslySetInnerHTML`
@@ -134,4 +140,13 @@ Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặ
   `delay` ngắn — chạy cả bộ máy bận sẽ đua.
 - Bảng 500 dòng kéo được: jsdom dựng mất vài giây → test đó nâng `timeout`; hiệu năng thật (SC-002) đo
   trên Chrome (Performance, CPU 4× chậm), không suy từ thời gian test.
+- Hộp mở bằng state (không có `Trigger`): Radix không trả focus về nơi mở → `useReturnFocus` trong `components/ui` lo việc này;
+  hộp mới dựng từ Radix phải dùng nó.
+- `networkMode: "always"` ở `query-client.ts`: mặc định của TanStack Query treo request khi mất mạng rồi tự gửi khi có mạng lại.
+- Sự kiện `submit` của React nổi qua portal: hộp thoại có `<form>` phải đặt ngoài `<form>` của trang.
+- `DropdownMenuItem` không dùng `asChild` (bọc nội dung trong `span`): điều hướng bằng `onSelect` + `useNavigate`.
+- Bộ lọc trên đường dẫn: tính từ bộ lọc vừa yêu cầu, không từ `params` của lần vẽ trước (react-router vẽ lại sau khi URL đổi).
+- Tiêu đề và nút, bảng nhiều cột: xem thật ở 375, 768, 1024px với tên dài. Đo `scrollWidth` của trang không thấy phần tử đè nhau
+  hay cột bị đẩy vào vùng cuộn.
+- Chờ phần tử trong test tối đa 4 giây (`asyncUtilTimeout`), mỗi test 15 giây: đừng hạ, máy bận sẽ đỏ oan.
 - Chạy chuỗi kiểm tra bằng `&&`, không dùng `;` — lỗi ở giữa phải dừng trước khi commit.
