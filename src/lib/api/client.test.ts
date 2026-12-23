@@ -3,6 +3,7 @@ import { delay, http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import { ApiError } from "@/lib/api/api-error"
+import { createAuthBridge } from "@/lib/api/auth-bridge"
 import { createApi } from "@/lib/api/client"
 import { createHttp } from "@/lib/api/http"
 import { REQUEST_ID_HEADER } from "@/lib/api/interceptors"
@@ -235,5 +236,58 @@ describe("api client", () => {
     await makeApi().get("https://evil.test/steal")
 
     expect(url.startsWith(`${API}/`)).toBe(true)
+  })
+
+  it("timeoutMs riêng của request thay mặc định, chỉ cho request đó", async () => {
+    server.use(
+      http.get(`${API}/slow`, async () => {
+        await delay(80)
+        return HttpResponse.json({ ok: true })
+      })
+    )
+    const api = makeApi(20)
+
+    await expect(api.get("/slow", { timeoutMs: 2000 })).resolves.toEqual({
+      ok: true,
+    })
+    expect(await catchError(api.get("/slow"))).toMatchObject({
+      code: "TIMEOUT",
+    })
+  })
+
+  it("FormData: trình duyệt tự đặt boundary; gửi lại nguyên tệp sau khi gia hạn thẻ", async () => {
+    const seen: Array<{ type: string | null; hasFile: boolean }> = []
+    server.use(
+      http.post(`${API}/upload`, async ({ request }) => {
+        seen.push({
+          type: request.headers.get("content-type"),
+          hasFile: (await request.text()).includes('filename="a.jpg"'),
+        })
+        return seen.length === 1
+          ? HttpResponse.json({ code: "AUTH_TOKEN_EXPIRED" }, { status: 401 })
+          : HttpResponse.json({ id: 1 }, { status: 201 })
+      })
+    )
+    let token = "old"
+    const auth = createAuthBridge()
+    auth.connect({
+      getAccessToken: () => token,
+      recover: async () => {
+        token = "new"
+        return { ok: true, accessToken: token }
+      },
+    })
+    const form = new FormData()
+    form.append("file", new File(["abc"], "a.jpg", { type: "image/jpeg" }))
+
+    await expect(
+      createApi(createHttp({ baseURL: API, auth })).post("/upload", form)
+    ).resolves.toEqual({ id: 1 })
+
+    expect(seen).toHaveLength(2)
+    for (const { type, hasFile } of seen) {
+      expect(type).toMatch(/^multipart\/form-data; ?boundary=/)
+      expect(hasFile).toBe(true)
+    }
   })
 })
