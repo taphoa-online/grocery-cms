@@ -408,6 +408,7 @@ describe("mapCategoryError", () => {
       connection: true,
       server: true,
       loadFailed: true,
+      forbidden: true,
     }
     for (const key of Object.keys(keys) as CategoryErrorKey[]) {
       expect(t.categories.errors[key]).toBeTruthy()
@@ -439,5 +440,81 @@ describe("toggleConflictOutcome", () => {
     [true, null, "gone"],
   ] as const)("ý muốn %s, bản mới %j → %s", (intended, latest, expected) => {
     expect(toggleConflictOutcome(intended, latest)).toBe(expected)
+  })
+})
+
+describe("mapCategoryError — phiên đăng nhập và lỗi dùng chung (specs 002)", () => {
+  const ops: CategoryOperation[] = [
+    "load",
+    "create",
+    "update",
+    "toggle",
+    "reorder",
+    "delete",
+  ]
+  const none: UiErrorResult = {
+    decision: { kind: "none" },
+    refetchTree: false,
+    rollbackOrder: false,
+  }
+
+  it.each(ops)(
+    "SESSION_ENDED ở %s → không hiện gì, không tải lại, không trả thứ tự",
+    (op) => {
+      expect(
+        mapCategoryError(err("SESSION_ENDED", { status: 401 }), op)
+      ).toEqual(none)
+    }
+  )
+
+  const forbidden = err("AUTH_FORBIDDEN", { status: 403 })
+
+  it.each(["create", "update", "toggle", "delete"] as const)(
+    "AUTH_FORBIDDEN ở %s → toast câu không đủ quyền, không Thử lại",
+    (op) => {
+      expect(mapCategoryError(forbidden, op)).toEqual({
+        decision: {
+          kind: "toast",
+          tone: "danger",
+          messageKey: "forbidden",
+          retry: false,
+          traceId: "t-1",
+        },
+        refetchTree: false,
+        rollbackOrder: false,
+      })
+    }
+  )
+
+  it("AUTH_FORBIDDEN khi sắp xếp → toast không đủ quyền + trả thứ tự cũ", () => {
+    expect(mapCategoryError(forbidden, "reorder")).toMatchObject({
+      decision: { kind: "toast", messageKey: "forbidden", retry: false },
+      rollbackOrder: true,
+    })
+  })
+
+  it("AUTH_FORBIDDEN khi tải cây → banner danger câu không đủ quyền", () => {
+    expect(mapCategoryError(forbidden, "load")).toEqual(
+      banner("danger", "forbidden")
+    )
+  })
+
+  it("câu không đủ quyền của Danh mục trùng câu chung theo code", () => {
+    expect(t.categories.errors.forbidden).toBe(t.errors.byCode.AUTH_FORBIDDEN)
+  })
+
+  it("mất mạng, 5xx, mã lạ giữ câu đã duyệt (connection / server)", () => {
+    expect(mapCategoryError(net, "create").decision).toMatchObject({
+      messageKey: "connection",
+      retry: true,
+    })
+    expect(mapCategoryError(http500, "update").decision).toMatchObject({
+      messageKey: "server",
+      retry: true,
+    })
+    expect(mapCategoryError(strange, "delete").decision).toMatchObject({
+      messageKey: "server",
+      retry: true,
+    })
   })
 })

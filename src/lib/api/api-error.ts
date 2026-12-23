@@ -12,6 +12,8 @@ export const CLIENT_ERROR_CODES = {
   timeout: "TIMEOUT",
   unexpectedResponse: "UNEXPECTED_RESPONSE",
   unknown: "UNKNOWN",
+  /** Phiên đăng nhập đã kết thúc khi request đang chờ gia hạn: màn hình không báo lỗi (đã chuyển trang). */
+  sessionEnded: "SESSION_ENDED",
 } as const
 
 export type ApiErrorInfo = {

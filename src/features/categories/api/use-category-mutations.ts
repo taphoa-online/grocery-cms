@@ -211,6 +211,7 @@ export function useReorder(onAnnounce: (text: string) => void) {
         toApiErrorLike(error),
         "reorder"
       )
+      if (decision.kind === "none") return
       if (refetchTree)
         void queryClient.invalidateQueries({ queryKey: categoryKeys.all })
       const toast =

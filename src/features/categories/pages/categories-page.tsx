@@ -26,11 +26,21 @@ import { DeleteCategoryDialog } from "../components/delete-category-dialog"
 import { HideCategoryDialog } from "../components/hide-category-dialog"
 import type { RowActionHandlers } from "../components/row-actions-menu"
 import { needsHideConfirmation } from "../lib/category-actions"
+import { mapCategoryError } from "../lib/category-errors"
 import { summarizeTree } from "../lib/category-tree"
 import { MAX_TOTAL } from "../lib/limits"
+import { toApiErrorLike } from "../lib/to-api-error"
 import type { AdminCategory, FormMode } from "../lib/types"
 
 const traceIdOf = (error: unknown) => (isApiError(error) ? error.traceId : null)
+
+/** Tiêu đề khối lỗi tải cây theo mapCategoryError (vd. không đủ quyền → câu riêng). */
+function loadErrorTitle(error: unknown): string {
+  const { decision } = mapCategoryError(toApiErrorLike(error), "load")
+  return decision.kind === "banner"
+    ? t.categories.errors[decision.messageKey]
+    : t.categories.errors.loadFailed
+}
 
 type SheetState = {
   /** Đổi mỗi lần mở để form khởi tạo lại từ đầu. */
@@ -168,7 +178,7 @@ export function CategoriesPage() {
       ) : !hasData ? (
         <InlineBanner
           tone="danger"
-          title={t.categories.errors.loadFailed}
+          title={loadErrorTitle(error)}
           traceId={traceIdOf(error)}
           action={
             <Button
