@@ -24,6 +24,29 @@ export type FakeAuthOptions = {
   onPassword?: (body: Body, n: number) => Response | undefined
   /** Giữ `/refresh` tới khi promise xong — test tự quyết lúc máy chủ trả lời. */
   holdRefresh?: () => Promise<void>
+  /** Như `holdRefresh`, cho đăng nhập / đăng xuất / đổi mật khẩu. */
+  holdLogin?: () => Promise<void>
+  holdLogout?: () => Promise<void>
+  holdPassword?: () => Promise<void>
+}
+
+/** 429 tạm khoá; `retryAfter` bỏ trống → không có header. `detail` cố ý ghi giờ khác để bắt lỗi đọc câu chữ. */
+export function lockedResponse(retryAfter?: string) {
+  return HttpResponse.json(
+    {
+      code: "AUTH_LOGIN_LOCKED",
+      detail: "Try again at 23:59",
+      errors: [],
+      traceId: "trace-lock",
+    },
+    {
+      status: 429,
+      headers: {
+        "content-type": "application/problem+json",
+        ...(retryAfter === undefined ? {} : { "Retry-After": retryAfter }),
+      },
+    }
+  )
 }
 
 /**
@@ -67,6 +90,7 @@ export function fakeAuthServer(options: FakeAuthOptions = {}) {
     http.post(`${AUTH_URL}/login`, async ({ request }) => {
       const body = (await request.json()) as Body
       state.logins.push(body)
+      if (options.holdLogin) await options.holdLogin()
       const failure = options.onLogin?.(body, state.logins.length)
       if (failure) return failure
       if (
@@ -87,8 +111,9 @@ export function fakeAuthServer(options: FakeAuthOptions = {}) {
         ? issue()
         : problem(401, "AUTH_REQUIRED", "trace-refresh")
     }),
-    http.post(`${AUTH_URL}/logout`, () => {
+    http.post(`${AUTH_URL}/logout`, async () => {
       state.logouts += 1
+      if (options.holdLogout) await options.holdLogout()
       const failure = options.onLogout?.()
       state.hasSession = false
       state.validToken = null
@@ -107,6 +132,7 @@ export function fakeAuthServer(options: FakeAuthOptions = {}) {
         return problem(401, "AUTH_TOKEN_EXPIRED", "trace-password")
       const body = (await request.json()) as Body
       state.passwords.push(body)
+      if (options.holdPassword) await options.holdPassword()
       const failure = options.onPassword?.(body, state.passwords.length)
       if (failure) return failure
       if (body.currentPassword !== state.password)

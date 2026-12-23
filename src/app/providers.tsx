@@ -36,7 +36,8 @@ export function Providers({
       </AuthSessionProvider>
       {ReactQueryDevtools && (
         <Suspense fallback={null}>
-          <ReactQueryDevtools buttonPosition="bottom-left" />
+          {/* Góc phải: góc trái là khu vực tài khoản của thanh bên. */}
+          <ReactQueryDevtools buttonPosition="bottom-right" />
         </Suspense>
       )}
     </QueryClientProvider>

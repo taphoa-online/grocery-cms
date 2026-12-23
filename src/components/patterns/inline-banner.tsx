@@ -1,11 +1,16 @@
 import type { ReactNode } from "react"
 import { cva } from "class-variance-authority"
-import { CircleAlertIcon, InfoIcon, TriangleAlertIcon } from "lucide-react"
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  InfoIcon,
+  TriangleAlertIcon,
+} from "lucide-react"
 
 import { TraceId } from "@/components/patterns/trace-id"
 import { cn } from "@/lib/utils"
 
-export type BannerTone = "danger" | "warning" | "info"
+export type BannerTone = "danger" | "warning" | "info" | "success"
 
 const bannerVariants = cva("flex gap-3 rounded-md p-3 text-body", {
   variants: {
@@ -13,6 +18,7 @@ const bannerVariants = cva("flex gap-3 rounded-md p-3 text-body", {
       danger: "bg-danger-bg text-danger-fg",
       warning: "bg-warning-bg text-warning-fg",
       info: "bg-info-bg text-info-fg",
+      success: "bg-success-bg text-success-fg",
     },
   },
 })
@@ -21,11 +27,12 @@ const ICONS = {
   danger: CircleAlertIcon,
   warning: TriangleAlertIcon,
   info: InfoIcon,
+  success: CircleCheckIcon,
 } as const
 
 /**
  * Banner cấp form / cấp vùng (DESIGN.md 2.7): nền theo trạng thái, icon trái, nội dung, hành động phải.
- * danger dùng role="alert" (đọc ngay); warning/info dùng role="status".
+ * danger dùng role="alert" (đọc ngay); warning/info/success dùng role="status".
  */
 export function InlineBanner({
   tone,

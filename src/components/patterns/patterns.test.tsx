@@ -23,10 +23,13 @@ describe("InlineBanner", () => {
     expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument()
   })
 
-  it.each(["warning", "info"] as const)("%s là role status", (tone) => {
-    render(<InlineBanner tone={tone} title="Lưu ý" />)
-    expect(screen.getByRole("status")).toHaveAttribute("data-tone", tone)
-  })
+  it.each(["warning", "info", "success"] as const)(
+    "%s là role status",
+    (tone) => {
+      render(<InlineBanner tone={tone} title="Lưu ý" />)
+      expect(screen.getByRole("status")).toHaveAttribute("data-tone", tone)
+    }
+  )
 
   it("không có traceId thì không hiện dòng mã tra cứu", () => {
     render(<InlineBanner tone="info" title="Lưu ý" traceId={null} />)
