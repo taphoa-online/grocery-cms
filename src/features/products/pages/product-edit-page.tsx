@@ -8,12 +8,15 @@ import { t } from "@/locales"
 import { NotFoundPage } from "@/pages/not-found-page"
 
 import { useProduct } from "../api/use-product"
+import { useMarkSaved } from "../api/use-product-mutations"
 import { ProductForm } from "../components/product-form"
 import {
   ProductFormSkeleton,
   ProductGone,
   ProductLoadError,
 } from "../components/product-page-states"
+import { StockCard } from "../components/stock-card"
+import { StockDialog } from "../components/stock-dialog"
 import { categoryOptions } from "../lib/product-display"
 import { PRODUCT_ERROR_CODES } from "../lib/product-errors"
 import { parsePositiveInt, readListSearch } from "../lib/product-list-params"
@@ -33,6 +36,8 @@ function ProductEditor({ id }: { id: number }) {
     [tree.data]
   )
   const [isGone, setIsGone] = useState(false)
+  const [isEditingStock, setIsEditingStock] = useState(false)
+  const markSaved = useMarkSaved()
   const title = t.products.form.titleEdit
   const backTo = {
     pathname: paths.products,
@@ -66,11 +71,24 @@ function ProductEditor({ id }: { id: number }) {
   if (!product || !options) return <ProductFormSkeleton title={title} />
 
   return (
-    <ProductForm
-      product={product}
-      categories={options}
-      backTo={backTo}
-      onGone={() => setIsGone(true)}
-    />
+    <>
+      <ProductForm
+        product={product}
+        categories={options}
+        backTo={backTo}
+        aside={
+          <StockCard product={product} onEdit={() => setIsEditingStock(true)} />
+        }
+        onGone={() => setIsGone(true)}
+      />
+      {isEditingStock && (
+        <StockDialog
+          product={product}
+          onClose={() => setIsEditingStock(false)}
+          onSaved={() => markSaved(id)}
+          onGone={() => setIsGone(true)}
+        />
+      )}
+    </>
   )
 }

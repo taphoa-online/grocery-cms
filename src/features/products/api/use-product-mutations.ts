@@ -11,6 +11,7 @@ import type {
   AdminProduct,
   ProductListItem,
   UpdateProductBody,
+  UpdateStockBody,
 } from "../lib/types"
 import { handleProductError } from "./handle-product-error"
 import { productApi } from "./product-api"
@@ -29,25 +30,62 @@ export function useStoreProduct() {
       productKeys.detail(saved.id),
       (cached) => mergeProduct(cached, saved)
     )
-    queryClient.setQueryData(productKeys.lastSaved(), saved.id)
     void queryClient.invalidateQueries({ queryKey: productKeys.lists() })
+  }
+}
+
+/** Ghi nhớ sản phẩm vừa lưu ở trang tạo / sửa, để danh sách làm nổi bật dòng khi quay lại (FR-019). */
+export function useMarkSaved() {
+  const queryClient = useQueryClient()
+  return (id: number) => {
+    queryClient.setQueryData(productKeys.lastSaved(), id)
   }
 }
 
 export function useCreateProduct() {
   const store = useStoreProduct()
+  const markSaved = useMarkSaved()
   return useMutation({
     mutationFn: productApi.createProduct,
-    onSuccess: store,
+    onSuccess: (created) => {
+      store(created)
+      markSaved(created.id)
+    },
   })
 }
 
 export function useUpdateProduct() {
   const store = useStoreProduct()
+  const markSaved = useMarkSaved()
   return useMutation({
     mutationFn: ({ id, body }: { id: number; body: UpdateProductBody }) =>
       productApi.updateProduct(id, body),
+    onSuccess: (saved) => {
+      store(saved)
+      markSaved(saved.id)
+    },
+  })
+}
+
+/** Chỉnh tồn: chỉ cập nhật cache. Form thông tin đang mở giữ nguyên giá trị và `version` của nó (research R6). */
+export function useUpdateStock() {
+  const store = useStoreProduct()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: UpdateStockBody }) =>
+      productApi.updateStock(id, body),
     onSuccess: store,
+  })
+}
+
+/** Xoá hẳn. Chờ danh sách tải lại xong mới coi là xong. */
+export function useDeleteProduct() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => productApi.deleteProduct(id),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: productKeys.detail(id) })
+      return queryClient.invalidateQueries({ queryKey: productKeys.lists() })
+    },
   })
 }
 

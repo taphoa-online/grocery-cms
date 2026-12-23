@@ -1,4 +1,11 @@
-import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon } from "lucide-react"
+import {
+  BoxesIcon,
+  EllipsisIcon,
+  EyeIcon,
+  EyeOffIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { useNavigate } from "react-router"
 
 import { productEditPath } from "@/app/paths"
@@ -18,11 +25,15 @@ import type { ProductListItem } from "../lib/types"
 export function ProductRowMenu({
   product,
   linkState,
+  onEditStock,
   onToggleVisibility,
+  onDelete,
 }: {
   product: ProductListItem
   linkState?: unknown
+  onEditStock: (product: ProductListItem) => void
   onToggleVisibility: (product: ProductListItem, next: boolean) => void
+  onDelete: (product: ProductListItem) => void
 }) {
   const texts = t.products.menu
   const navigate = useNavigate()
@@ -46,6 +57,10 @@ export function ProductRowMenu({
           <PencilIcon aria-hidden />
           {texts.edit}
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onEditStock(product)}>
+          <BoxesIcon aria-hidden />
+          {t.products.stock.title}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => onToggleVisibility(product, !product.visible)}
@@ -56,6 +71,11 @@ export function ProductRowMenu({
             <EyeIcon aria-hidden />
           )}
           {product.visible ? texts.hide : texts.show}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem tone="danger" onSelect={() => onDelete(product)}>
+          <Trash2Icon aria-hidden />
+          {texts.remove}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
