@@ -1,0 +1,63 @@
+import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon } from "lucide-react"
+import { useNavigate } from "react-router"
+
+import { productEditPath } from "@/app/paths"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { t } from "@/locales"
+
+import type { ProductListItem } from "../lib/types"
+
+/** Menu "⋯" của một dòng (DESIGN.md 2.12). */
+export function ProductRowMenu({
+  product,
+  linkState,
+  onToggleVisibility,
+}: {
+  product: ProductListItem
+  linkState?: unknown
+  onToggleVisibility: (product: ProductListItem, next: boolean) => void
+}) {
+  const texts = t.products.menu
+  const navigate = useNavigate()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={texts.trigger(product.name)}
+        >
+          <EllipsisIcon aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem
+          onSelect={() =>
+            void navigate(productEditPath(product.id), { state: linkState })
+          }
+        >
+          <PencilIcon aria-hidden />
+          {texts.edit}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => onToggleVisibility(product, !product.visible)}
+        >
+          {product.visible ? (
+            <EyeOffIcon aria-hidden />
+          ) : (
+            <EyeIcon aria-hidden />
+          )}
+          {product.visible ? texts.hide : texts.show}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

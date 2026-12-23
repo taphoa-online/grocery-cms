@@ -373,6 +373,117 @@ export const vi = {
       clear: "Xoá bộ lọc",
     },
 
+    backToList: "Quay lại danh sách",
+    added: "Đã thêm sản phẩm",
+    gone: {
+      title: "Không còn sản phẩm này",
+      description: "Người khác có thể vừa xoá nó.",
+    },
+    noCategory: {
+      title: "Cần có danh mục trước",
+      description:
+        "Mỗi sản phẩm phải thuộc một danh mục. Tạo danh mục đầu tiên rồi quay lại thêm sản phẩm.",
+      action: "Tới trang Danh mục",
+    },
+
+    menu: {
+      trigger: (name: string) => `Thao tác cho ${name}`,
+      edit: "Sửa",
+      hide: "Ẩn với khách",
+      show: "Hiện với khách",
+    },
+
+    /** Ẩn / hiện từ menu dòng. */
+    visibilityChange: {
+      hidden: (name: string) => `Đã ẩn ${name} với khách`,
+      shown: (name: string) => `Đã hiện ${name} với khách`,
+      alreadyHidden: (name: string) => `${name} đã được ẩn.`,
+      alreadyShown: (name: string) => `${name} đã được hiện.`,
+      changed: (name: string) =>
+        `${name} vừa được người khác thay đổi. Kiểm tra lại rồi thao tác lần nữa.`,
+    },
+
+    form: {
+      titleCreate: "Thêm sản phẩm",
+      titleEdit: "Sửa sản phẩm",
+      saveCreate: "Thêm sản phẩm",
+      saveEdit: "Lưu thay đổi",
+      saving: "Đang lưu…",
+      saved: "Đã lưu thay đổi",
+      info: "Thông tin",
+      currency: "đ",
+      categoryPlaceholder: "Chọn danh mục",
+      unitHint: "Ví dụ: lon, gói, kg.",
+      stockHint: "Để trống nếu chưa có hàng.",
+      skuHint: "Để trống để hệ thống tự tạo mã.",
+      barcodeHint: "8 đến 14 chữ số in dưới mã vạch.",
+      descriptionHint: "Không bắt buộc. Có thể xuống dòng.",
+      visibleOn: "Bật",
+      visibleOff: "Tắt",
+      slug: (slug: string) => `Đường dẫn: /${slug}`,
+      slugHint: "Đường dẫn không đổi khi đổi tên.",
+      imagesAfterCreate: "Thêm ảnh sau khi tạo sản phẩm.",
+      categoriesFailed: "Chưa tải được danh mục nên chưa nhập được sản phẩm.",
+      conflict: "Sản phẩm này vừa được người khác thay đổi.",
+      conflictHint:
+        "Dữ liệu bạn đang nhập vẫn giữ nguyên. Tải bản mới nhất để xem thay đổi rồi lưu lại.",
+      loadLatest: "Tải bản mới nhất",
+      loadingLatest: "Đang tải…",
+      latestLoaded: "Đã tải bản mới nhất.",
+      changedFields: (fields: string) =>
+        `Các trường đã khác so với bản bạn đang nhập: ${fields}.`,
+      latestSame: "Bản mới nhất giống với dữ liệu bạn đang nhập.",
+      loadLatestFailed: "Chưa tải được bản mới nhất. Thử lại sau ít phút.",
+      leaveUploads: "Ảnh chưa tải lên xong sẽ bị dừng.",
+      leaveBoth:
+        "Những gì vừa nhập sẽ mất và ảnh chưa tải lên xong sẽ bị dừng.",
+      listSeparator: ", ",
+      fieldLabels: {
+        name: "Tên",
+        categoryId: "Danh mục",
+        unit: "Đơn vị bán",
+        price: "Giá bán",
+        stock: "Tồn ban đầu",
+        sku: "SKU",
+        barcode: "Mã vạch",
+        brand: "Thương hiệu",
+        description: "Mô tả",
+        visible: "Hiển thị với khách",
+      },
+      fieldErrors: {
+        required: {
+          name: "Nhập tên sản phẩm.",
+          categoryId: "Chọn danh mục.",
+          unit: "Nhập đơn vị bán.",
+          price: "Nhập giá bán.",
+          stock: "Nhập số tồn.",
+          sku: "Nhập SKU. Chỉ để trống được khi thêm mới.",
+          barcode: "Nhập mã vạch.",
+          brand: "Nhập thương hiệu.",
+          description: "Nhập mô tả.",
+          visible: "Chọn trạng thái hiển thị.",
+          quantity: "Nhập số tồn mới.",
+        } satisfies Record<string, string>,
+        tooLong: (max: string) => `Tối đa ${max} ký tự. Rút gọn để lưu.`,
+        min: (min: string) => `Thấp nhất là ${min}.`,
+        max: (max: string) => `Cao nhất là ${max}.`,
+        invalidFormat: {
+          price: "Nhập số nguyên, ví dụ 10.000.",
+          stock: "Nhập số nguyên từ 0 trở lên.",
+          quantity: "Nhập số nguyên từ 0 trở lên.",
+          sku: "Chỉ dùng chữ không dấu, số và các dấu . _ -",
+          barcode: "Mã vạch gồm 8 đến 14 chữ số.",
+        } as Partial<Record<string, string>>,
+        duplicated: {
+          name: "Tên này đã có ở một sản phẩm khác. Đổi tên để tiếp tục.",
+          sku: "SKU này đã có ở một sản phẩm khác. Đổi SKU để tiếp tục.",
+          barcode: "Mã vạch này đã có ở một sản phẩm khác. Kiểm tra lại.",
+        } as Partial<Record<string, string>>,
+        categoryNotFound: "Danh mục này không còn nữa. Chọn danh mục khác.",
+        server: "Giá trị chưa hợp lệ.",
+      },
+    },
+
     /** Câu lỗi theo khoá của mapProductError. */
     errors: {
       validationFailed:

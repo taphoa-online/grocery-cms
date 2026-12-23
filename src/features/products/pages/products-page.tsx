@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
@@ -16,11 +17,14 @@ import { toApiErrorLike } from "@/lib/api/to-api-error"
 import { formatNumber } from "@/lib/money"
 import { t } from "@/locales"
 
+import { productKeys } from "../api/product-keys"
+import { useToggleProductVisibility } from "../api/use-product-mutations"
 import { useProducts } from "../api/use-products"
 import {
   ProductFilters,
   type CategoryFilterState,
 } from "../components/product-filters"
+import { ProductRowMenu } from "../components/product-row-menu"
 import { ProductTable } from "../components/product-table"
 import { ProductTableSkeleton } from "../components/product-table-skeleton"
 import {
@@ -72,6 +76,16 @@ export function ProductsPage() {
   // Tăng khi bấm "Xoá bộ lọc" để ô tìm bỏ cả chữ đang gõ dở chưa kịp gửi.
   const [clearCount, setClearCount] = useState(0)
   const topRef = useRef<HTMLDivElement>(null)
+
+  // Dòng vừa lưu ở trang sửa được làm nổi bật một lần (FR-019).
+  const queryClient = useQueryClient()
+  const [flashId, setFlashId] = useState<number | null>(
+    () => queryClient.getQueryData<number>(productKeys.lastSaved()) ?? null
+  )
+  useEffect(() => {
+    queryClient.removeQueries({ queryKey: productKeys.lastSaved() })
+  }, [queryClient])
+  const toggleVisibility = useToggleProductVisibility(setFlashId)
 
   const go = (next: ListParams, options?: { replace: boolean }) => {
     if (next !== params) setSearch(toSearchParams(next), options)
@@ -169,6 +183,15 @@ export function ProductsPage() {
               index={index}
               linkState={linkState}
               busy={isPlaceholderData}
+              flashId={isPlaceholderData ? null : flashId}
+              onFlashEnd={() => setFlashId(null)}
+              renderActions={(product) => (
+                <ProductRowMenu
+                  product={product}
+                  linkState={linkState}
+                  onToggleVisibility={toggleVisibility}
+                />
+              )}
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-caption text-ink-2 tabular-nums">
