@@ -309,7 +309,8 @@ export const vi = {
         "Danh sách vừa thay đổi nên chưa sắp xếp được. Đã tải lại, hãy thử lại.",
       orderParentGone:
         "Danh mục cha vừa bị xoá nên chưa sắp xếp được. Đã tải lại danh sách.",
-      inUse: "Còn danh mục con bên trong. Chuyển hoặc xoá chúng trước.",
+      inUse:
+        "Còn danh mục con hoặc sản phẩm bên trong. Chuyển hoặc xoá chúng trước.",
       notFound: "Danh mục này đã bị xoá.",
       connection: "Chưa lưu được do lỗi kết nối. Thử lại sau ít phút.",
       server: "Hệ thống đang gặp lỗi nên chưa lưu được. Thử lại sau ít phút.",
@@ -391,6 +392,41 @@ export const vi = {
       edit: "Sửa",
       hide: "Ẩn với khách",
       show: "Hiện với khách",
+      remove: "Xoá",
+    },
+
+    quantityWithUnit: (quantity: string, unit: string) => `${quantity} ${unit}`,
+    savedImmediately: "Lưu ngay khi thay đổi",
+
+    /** Chỉnh tồn kho. */
+    stock: {
+      cardTitle: "Tồn kho",
+      title: "Chỉnh tồn kho",
+      updatedAt: "Cập nhật",
+      current: (quantity: string, unit: string) =>
+        `Hiện có: ${quantity} ${unit}`,
+      quantity: "Số tồn mới",
+      hint: "Nhập tổng số đang có, không phải số nhập thêm.",
+      save: "Lưu tồn kho",
+      saved: "Đã cập nhật tồn kho",
+      changed: (quantity: string) =>
+        `Số tồn vừa đổi thành ${quantity}. Kiểm tra rồi lưu lại.`,
+      readFailed:
+        "Số tồn vừa được người khác đổi nhưng chưa đọc được số mới nhất.",
+    },
+
+    /** Xoá sản phẩm. */
+    remove: {
+      confirmTitle: (name: string) => `Xoá sản phẩm ${name}?`,
+      permanent: (images: number) =>
+        images > 0
+          ? `Xoá vĩnh viễn cùng ${images} ảnh, không khôi phục được.`
+          : "Xoá vĩnh viễn, không khôi phục được.",
+      stockLeft: (quantity: string) => `Còn ${quantity} trong kho.`,
+      hideInstead: "Muốn tạm ngừng bán, chọn Ẩn với khách.",
+      confirm: "Xoá sản phẩm",
+      deleting: "Đang xoá…",
+      deleted: "Đã xoá sản phẩm",
     },
 
     /** Ẩn / hiện từ menu dòng. */

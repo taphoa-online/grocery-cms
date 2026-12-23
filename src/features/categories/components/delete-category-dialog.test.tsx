@@ -7,7 +7,11 @@ import { MAIN_CONTENT_ID } from "@/components/layout/app-shell"
 import { t } from "@/locales"
 
 import { makeCategory, makeRoot } from "../test/category-fixtures"
-import { fakeCategoryServer, renderCategoriesPage } from "../test/render-page"
+import {
+  fakeCategoryServer,
+  problem,
+  renderCategoriesPage,
+} from "../test/render-page"
 
 const m = t.categories.menu
 const d = t.categories.remove
@@ -117,6 +121,22 @@ describe("Xoá danh mục — US6", () => {
     ).toBeDisabled()
     await waitFor(() => expect(api.gets).toBe(2))
     expect(rowButton("Gia vị")).toBeInTheDocument()
+  })
+
+  it("gốc không có con nhưng còn sản phẩm: câu báo nhắc cả sản phẩm, không chỉ danh mục con", async () => {
+    const user = userEvent.setup()
+    const api = fakeCategoryServer(seed(), {
+      onDelete: () => problem(409, "CATEGORY_IN_USE", "trace-products"),
+    })
+    renderCategoriesPage()
+
+    const dialog = await openDelete(user, "Gia vị")
+    await user.click(within(dialog).getByRole("button", { name: d.confirm }))
+
+    const alert = await within(dialog).findByRole("alert")
+    expect(alert).toHaveTextContent(/danh mục con hoặc sản phẩm/)
+    expect(alert).toHaveTextContent(t.common.traceId("trace-products"))
+    expect(api.tree.map((c) => c.name)).toContain("Gia vị")
   })
 
   it("5. đã bị người khác xoá: đóng hộp, báo đã bị xoá, cây tải lại", async () => {

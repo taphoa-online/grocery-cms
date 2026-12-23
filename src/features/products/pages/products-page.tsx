@@ -24,9 +24,11 @@ import {
   ProductFilters,
   type CategoryFilterState,
 } from "../components/product-filters"
+import { DeleteProductDialog } from "../components/delete-product-dialog"
 import { ProductRowMenu } from "../components/product-row-menu"
 import { ProductTable } from "../components/product-table"
 import { ProductTableSkeleton } from "../components/product-table-skeleton"
+import { StockDialog } from "../components/stock-dialog"
 import {
   buildCategoryIndex,
   categoryOptions,
@@ -41,7 +43,7 @@ import {
   parseListParams,
   toSearchParams,
 } from "../lib/product-list-params"
-import type { ListParams } from "../lib/types"
+import type { ListParams, ProductListItem } from "../lib/types"
 
 const traceIdOf = (error: unknown) => (isApiError(error) ? error.traceId : null)
 
@@ -85,6 +87,16 @@ export function ProductsPage() {
   useEffect(() => {
     queryClient.removeQueries({ queryKey: productKeys.lastSaved() })
   }, [queryClient])
+  const [dialog, setDialog] = useState<{
+    kind: "stock" | "delete"
+    product: ProductListItem
+  } | null>(null)
+  const closeDialog = () => setDialog(null)
+  /** Sản phẩm vừa bị người khác xoá: danh sách đã được tải lại, chỉ cần báo. */
+  const onGone = (traceId: string | null) => {
+    closeDialog()
+    notify.danger(t.products.errors.notFound, { traceId })
+  }
   const toggleVisibility = useToggleProductVisibility(setFlashId)
 
   const go = (next: ListParams, options?: { replace: boolean }) => {
@@ -189,7 +201,9 @@ export function ProductsPage() {
                 <ProductRowMenu
                   product={product}
                   linkState={linkState}
+                  onEditStock={(p) => setDialog({ kind: "stock", product: p })}
                   onToggleVisibility={toggleVisibility}
+                  onDelete={(p) => setDialog({ kind: "delete", product: p })}
                 />
               )}
             />
@@ -237,6 +251,21 @@ export function ProductsPage() {
         />
       )}
       {content()}
+      {dialog?.kind === "stock" && (
+        <StockDialog
+          product={dialog.product}
+          onClose={closeDialog}
+          onSaved={() => setFlashId(dialog.product.id)}
+          onGone={onGone}
+        />
+      )}
+      {dialog?.kind === "delete" && (
+        <DeleteProductDialog
+          product={dialog.product}
+          onClose={closeDialog}
+          onGone={onGone}
+        />
+      )}
       <div role="status" aria-live="polite" className="sr-only">
         {isPlaceholderData ? "" : summary}
       </div>
