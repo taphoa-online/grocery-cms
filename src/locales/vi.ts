@@ -28,6 +28,80 @@ export const vi = {
     skipToContent: "Bỏ qua tới nội dung",
     dashboard: "Tổng quan",
     categories: "Danh mục",
+    account: (name: string) => `Tài khoản ${name}`,
+    accountMenu: "Tài khoản",
+  },
+
+  /** Đăng nhập, phiên, tài khoản, đổi mật khẩu (DESIGN.md 2.11, specs 002). */
+  auth: {
+    login: {
+      title: "Đăng nhập",
+      email: "Email",
+      password: "Mật khẩu",
+      submit: "Đăng nhập",
+      submitting: "Đang đăng nhập…",
+    },
+    notices: {
+      sessionExpired: "Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.",
+      loggedOut: "Đã đăng xuất.",
+    },
+    restoring: "Đang kiểm tra đăng nhập",
+    unreachable: {
+      title: "Chưa kết nối được tới máy chủ.",
+      description: "Kiểm tra mạng rồi thử lại.",
+    },
+    passwordToggle: {
+      show: "Hiện mật khẩu",
+      hide: "Ẩn mật khẩu",
+    },
+    account: {
+      changePassword: "Đổi mật khẩu",
+      logout: "Đăng xuất",
+      loggingOut: "Đang đăng xuất…",
+    },
+    changePassword: {
+      title: "Đổi mật khẩu",
+      description:
+        "Đổi xong, các thiết bị khác đang đăng nhập sẽ bị đăng xuất.",
+      currentPassword: "Mật khẩu hiện tại",
+      newPassword: "Mật khẩu mới",
+      newPasswordHint: "Từ 8 đến 128 ký tự.",
+      confirmPassword: "Nhập lại mật khẩu mới",
+      submit: "Đổi mật khẩu",
+      submitting: "Đang đổi…",
+      success: "Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.",
+    },
+    /** Lỗi kiểm sớm phía CMS theo ô. */
+    fieldErrors: {
+      emailRequired: "Nhập email.",
+      emailInvalid: "Email chưa đúng định dạng.",
+      emailTooLong: "Email dài tối đa 254 ký tự.",
+      passwordRequired: "Nhập mật khẩu.",
+      currentPasswordRequired: "Nhập mật khẩu hiện tại.",
+      newPasswordRequired: "Nhập mật khẩu mới.",
+      confirmPasswordRequired: "Nhập lại mật khẩu mới.",
+      passwordTooLong: "Mật khẩu dài tối đa 128 ký tự.",
+      newPasswordTooShort: "Mật khẩu mới cần ít nhất 8 ký tự.",
+      mismatch: "Mật khẩu nhập lại chưa khớp.",
+      currentPasswordIncorrect: "Mật khẩu hiện tại không đúng.",
+      passwordUnchanged: "Mật khẩu mới phải khác mật khẩu hiện tại.",
+      server: "Giá trị chưa hợp lệ.",
+    },
+    /** Banner lỗi theo khoá của mapLoginError / mapPasswordError. */
+    errors: {
+      invalidCredentials:
+        "Email hoặc mật khẩu không đúng. Kiểm tra lại rồi đăng nhập.",
+      validationFailed:
+        "Dữ liệu chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.",
+      loginLockedUntil: (time: string) =>
+        `Đăng nhập đang tạm khoá do nhập sai nhiều lần. Thử lại lúc ${time}.`,
+      loginLocked:
+        "Đăng nhập đang tạm khoá do nhập sai nhiều lần. Thử lại sau ít phút.",
+      passwordLockedUntil: (time: string) =>
+        `Đã nhập sai mật khẩu nhiều lần nên tạm khoá. Thử lại lúc ${time}.`,
+      passwordLocked:
+        "Đã nhập sai mật khẩu nhiều lần nên tạm khoá. Thử lại sau ít phút.",
+    },
   },
 
   dashboard: {
@@ -256,6 +330,7 @@ export const vi = {
       METHOD_NOT_ALLOWED: "Thao tác này không được hỗ trợ.",
       UNSUPPORTED_MEDIA_TYPE: "Định dạng dữ liệu gửi lên không được hỗ trợ.",
       INTERNAL_ERROR: "Hệ thống đang gặp lỗi. Thử lại sau ít phút.",
+      AUTH_FORBIDDEN: "Tài khoản này không có quyền thực hiện thao tác.",
       NETWORK_ERROR:
         "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.",
       TIMEOUT: "Máy chủ phản hồi quá lâu. Thử lại sau ít phút.",

@@ -1,5 +1,6 @@
 import type { AxiosInstance, AxiosResponse } from "axios"
 
+import { createAuthBridge } from "@/lib/api/auth-bridge"
 import { createHttp } from "@/lib/api/http"
 import { env } from "@/lib/env"
 
@@ -30,4 +31,9 @@ export function createApi(http: AxiosInstance) {
 
 export type Api = ReturnType<typeof createApi>
 
-export const api = createApi(createHttp({ baseURL: env.apiBaseUrl }))
+/** Gốc nối dây (`src/app/auth.ts`) gắn phiên đăng nhập vào đây; mọi request qua `api` tự kèm thẻ truy cập. */
+export const authBridge = createAuthBridge()
+
+export const api = createApi(
+  createHttp({ baseURL: env.apiBaseUrl, auth: authBridge })
+)

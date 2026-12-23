@@ -2,4 +2,6 @@
 export const paths = {
   dashboard: "/",
   categories: "/categories",
+  login: "/login",
+  changePassword: "/account/password",
 } as const
