@@ -5,11 +5,10 @@ import { RouterProvider } from "react-router/dom"
 import { Providers } from "@/app/providers"
 import { createQueryClient } from "@/app/query-client"
 import { routes as appRoutes } from "@/app/routes"
-import { Toaster } from "@/components/ui/sonner"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { authBridge } from "@/lib/api/client"
 
 import { createAuthApi } from "../api/auth-api"
+import { AuthGate } from "../components/auth-gate"
 import type { AuthState } from "../lib/auth-state"
 import {
   createAuthSession,
@@ -27,7 +26,7 @@ export type RenderWithAuthOptions = {
 
 /**
  * Dựng app với router trong bộ nhớ và phiên riêng của test (nối vào `authBridge` để `api` dùng đúng thẻ).
- * Query không thử lại để lỗi hiện ngay.
+ * Giống `App`: Toaster và TooltipProvider nằm trong AppShell. Query không thử lại để lỗi hiện ngay.
  */
 export function renderWithAuth({
   path = "/",
@@ -49,10 +48,9 @@ export function renderWithAuth({
 
   render(
     <Providers client={client} authSession={session}>
-      <TooltipProvider delayDuration={0}>
+      <AuthGate>
         <RouterProvider router={router} />
-        <Toaster />
-      </TooltipProvider>
+      </AuthGate>
     </Providers>
   )
 

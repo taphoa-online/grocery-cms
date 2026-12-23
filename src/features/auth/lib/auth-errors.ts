@@ -1,4 +1,8 @@
-import type { ApiError } from "@/lib/api/api-error"
+import {
+  CLIENT_ERROR_CODES,
+  isApiError,
+  type ApiError,
+} from "@/lib/api/api-error"
 import { getErrorMessage } from "@/lib/error-message"
 import { t } from "@/locales"
 
@@ -10,6 +14,18 @@ export type AuthErrorLike = Pick<
   ApiError,
   "status" | "code" | "fieldErrors" | "traceId"
 > & { retryAfterSeconds?: number | null }
+
+/** Lỗi bất kỳ từ mutation → AuthErrorLike; không phải ApiError (lỗi lập trình) coi như UNKNOWN. */
+export function toAuthErrorLike(error: unknown): AuthErrorLike {
+  if (isApiError(error)) return error
+  return {
+    status: 0,
+    code: CLIENT_ERROR_CODES.unknown,
+    fieldErrors: [],
+    traceId: null,
+    retryAfterSeconds: null,
+  }
+}
 
 /** Cách hiển thị một lỗi trên form đăng nhập / đổi mật khẩu (specs 002 data-model §5). */
 export type AuthErrorDecision =

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { FolderTree, LayoutDashboard, type LucideIcon } from "lucide-react"
 import { NavLink, Outlet } from "react-router"
 
@@ -30,8 +31,10 @@ export const MAIN_CONTENT_ID = "main"
 /**
  * Khung trang CMS (DESIGN.md 2.2): thanh bên 240px (dưới 1024px thu thành icon), nội dung căn trái
  * rộng tối đa 1200px, đệm 32px. Mục đang chọn: nền brand-50, chữ brand-800, vạch trái 3px brand-600.
+ * `sidebarFooter`: khối cuối thanh bên (khu vực tài khoản, DESIGN.md 2.11) — truyền từ routes để khung trang
+ * không phụ thuộc tính năng đăng nhập.
  */
-export function AppShell() {
+export function AppShell({ sidebarFooter }: { sidebarFooter?: ReactNode }) {
   return (
     <TooltipProvider>
       <div className="flex min-h-svh bg-canvas text-ink">
@@ -64,6 +67,11 @@ export function AppShell() {
               ))}
             </ul>
           </nav>
+          {sidebarFooter && (
+            <div className="mt-auto border-t border-hairline p-3">
+              {sidebarFooter}
+            </div>
+          )}
         </aside>
 
         <main

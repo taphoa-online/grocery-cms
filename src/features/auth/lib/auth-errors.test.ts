@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 
+import { ApiError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 
 import {
   mapLoginError,
   mapPasswordError,
+  toAuthErrorLike,
   type AuthErrorLike,
 } from "./auth-errors"
 
@@ -244,6 +246,32 @@ describe("mapPasswordError", () => {
         kind: "banner",
         traceId: "trace-1",
         clear: [],
+      })
+    }
+  )
+})
+
+describe("toAuthErrorLike", () => {
+  it("ApiError → giữ nguyên, kể cả retryAfterSeconds", () => {
+    const error = new ApiError({
+      status: 429,
+      code: "AUTH_LOGIN_LOCKED",
+      title: null,
+      detail: null,
+      fieldErrors: [],
+      traceId: "trace-1",
+      retryAfterSeconds: 900,
+    })
+    expect(toAuthErrorLike(error)).toBe(error)
+  })
+
+  it.each([new TypeError("bug"), "chuoi", null, undefined])(
+    "không phải ApiError (%s) → UNKNOWN",
+    (error) => {
+      expect(toAuthErrorLike(error)).toMatchObject({
+        code: "UNKNOWN",
+        traceId: null,
+        fieldErrors: [],
       })
     }
   )
