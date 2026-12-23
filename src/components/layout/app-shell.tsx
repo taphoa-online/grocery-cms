@@ -1,5 +1,10 @@
 import type { ReactNode } from "react"
-import { FolderTree, LayoutDashboard, type LucideIcon } from "lucide-react"
+import {
+  FolderTree,
+  LayoutDashboard,
+  Package,
+  type LucideIcon,
+} from "lucide-react"
 import { NavLink, Outlet } from "react-router"
 
 import { paths } from "@/app/paths"
@@ -23,6 +28,7 @@ const NAV_ITEMS: NavItem[] = [
     end: true,
   },
   { to: paths.categories, label: t.nav.categories, icon: FolderTree },
+  { to: paths.products, label: t.nav.products, icon: Package },
 ]
 
 /** Vùng nội dung chính: đích của "Bỏ qua tới nội dung" và nơi nhận focus khi phần tử đang focus biến mất. */

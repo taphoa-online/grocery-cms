@@ -1,5 +1,6 @@
 import { ChevronRightIcon, GripVerticalIcon } from "lucide-react"
 
+import { UpdatedAt } from "@/components/patterns/updated-at"
 import { Badge } from "@/components/ui/badge"
 import { TableCell, TableRow } from "@/components/ui/table"
 import {
@@ -7,7 +8,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { formatUpdatedAt } from "@/lib/datetime"
 import { cn } from "@/lib/utils"
 import { t } from "@/locales"
 
@@ -59,26 +59,6 @@ function VisibilityBadge({ row }: { row: Row }) {
         </Badge>
       </TooltipTrigger>
       <TooltipContent>{hint}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-function UpdatedAt({ iso, now }: { iso: string; now: Date }) {
-  const text = formatUpdatedAt(iso, now)
-  if (!text) return null
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <time
-          dateTime={iso}
-          tabIndex={0}
-          aria-label={text.full}
-          className="rounded-sm text-ink-2 tabular-nums"
-        >
-          {text.short}
-        </time>
-      </TooltipTrigger>
-      <TooltipContent>{text.full}</TooltipContent>
     </Tooltip>
   )
 }
