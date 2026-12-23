@@ -191,7 +191,7 @@ Thang chữ CMS (base 14px vì bảng dày): `page-title` 24/32 · `section-titl
 
 - Mục thanh bên: Tổng quan, Danh mục (icon `FolderTree`), Sản phẩm (icon `Package`).
 - Thanh bên trắng, mục đang chọn nền `brand-50` + chữ `brand-800` + vạch trái 3px `brand-600`.
-- Tiêu đề trang căn trái; nút chính đặt phải cùng hàng. Dòng tóm tắt dưới tiêu đề nói số lượng so với giới hạn (500).
+- Tiêu đề trang căn trái; nút chính đặt phải cùng hàng, màn hình hẹp không đủ chỗ thì xuống hàng dưới. Dòng tóm tắt dưới tiêu đề nói số lượng so với giới hạn (500).
 - Mọi nội dung căn trái. Cột số/thời gian căn phải.
 - Desktop-first (≥ 1024px). Dưới 1024px: thanh bên thu thành icon; dưới 768px: bảng chuyển thành danh sách
   thẻ một cột, ẩn cột "Đường dẫn" và "Cập nhật".
@@ -447,7 +447,8 @@ Sản phẩm                                                        [ + Thêm s�
   "(đang ẩn)".
 - Menu `⋯`: Sửa · Chỉnh tồn kho — Ẩn/Hiện với khách — Xoá.
 - Phân trang: nút ghost, trang hiện tại nền `brand-100` + `aria-current`; tối đa 7 ô số, phần giữa thay bằng "…"; ẩn khi chỉ có 1 trang.
-- Dưới 768px: danh sách một cột gồm ảnh, tên, giá, tồn, badge, menu; ẩn danh mục và cập nhật. Bộ lọc xếp dọc.
+- Dưới 1280px: ẩn cột danh mục và cập nhật để menu `⋯` luôn nằm trong khung. Tên sản phẩm và danh mục dài: tối đa hai dòng rồi "…", rê chuột vào tên thấy đủ.
+- Dưới 768px: danh sách một cột gồm ảnh, tên, giá, tồn, badge, menu. Bộ lọc xếp dọc.
 
 #### Trang tạo và sửa
 
