@@ -28,13 +28,14 @@ Backend cho dev chạy ở cửa sổ `grocery-backend`: `docker compose up -d` 
 
 ```
 src/
-  app/            routes.tsx (mọi route), paths.ts, providers.tsx, query-client.ts
+  app/            routes.tsx (mọi route), paths.ts, providers.tsx, query-client.ts, auth.ts (nối dây phiên)
   components/
     ui/           component shadcn đã chỉnh theo DESIGN.md (button, badge, input, label)
     layout/       AppShell (thanh bên + main), PageHeader
     patterns/     khối dùng lại giữa các màn hình (EmptyState, InlineBanner, TopProgress, notify…)
   features/<f>/   mỗi tính năng: api/ (gọi API + query key), components/, lib/ (hàm pure), pages/,
                   test/ (fixture + render trang + máy chủ MSW giả của tính năng; vd. categories/test/)
+    auth/         đăng nhập: thêm session/ (store phiên ngoài React, kênh giữa các tab, hook useAuth)
   pages/          trang không thuộc tính năng nào (Tổng quan, 404, trang lỗi)
   lib/            api/ (axios, interceptor, ApiError), env/, utils.ts (cn), error-message.ts
   locales/        vi.ts — toàn bộ chữ hiển thị
@@ -54,13 +55,21 @@ src/
   `ApiError` (`status`, `code`, `fieldErrors`, `traceId`); mất mạng = `NETWORK_ERROR`, quá giờ = `TIMEOUT`,
   body không phải problem+json = `UNEXPECTED_RESPONSE`. Interceptor mới (vd. gắn token ở 003) thêm trong
   `createHttp` (`src/lib/api/http.ts`); interceptor xử lý 401 phải đăng ký trước `apiErrorInterceptor`.
+- **Đăng nhập**: thẻ truy cập chỉ nằm trong bộ nhớ (store `createAuthSession`), không ghi `localStorage`, URL hay
+  log. `src/lib/api` không import `features/auth`, chỉ biết `authBridge`; `src/app/auth.ts` nối hai bên và
+  `main.tsx` gọi `startAuth()`. `AuthGate` (`App.tsx`) lo lúc đang khôi phục / mất kết nối; `RequireAuth` là nơi
+  duy nhất chuyển trang khi phiên kết thúc — component không tự `navigate` sau đăng xuất.
 - **Lỗi API**: rẽ nhánh theo `code`, không theo `detail`; lỗi trường theo `fieldErrors[].field`; banner/toast
-  lỗi hiện `traceId`. Sửa có `version` → gửi lại `version`, xử lý 409.
+  lỗi hiện `traceId`. Sửa có `version` → gửi lại `version`, xử lý 409. `SESSION_ENDED` (hết phiên) → không hiện
+  gì, trang tự chuyển. `AUTH_FORBIDDEN` → câu chung ở `t.errors.byCode`; mạng/quá giờ/5xx giữ câu đã duyệt của
+  từng màn hình. 429: thời gian chờ đọc ở `ApiError.retryAfterSeconds`, không đọc trong `detail`.
 - **TanStack Query**: mỗi feature một factory query key (`categoryKeys.all`, `categoryKeys.tree()`…) trong
   `features/<f>/api/`; queryFn truyền `signal` vào `api.get`; mutation thành công thì
   `invalidateQueries({ queryKey: <f>Keys.all })`. Mặc định ở `src/app/query-client.ts`.
 - **Route**: khai báo ở `src/app/routes.tsx`, đường dẫn ở `paths.ts` (tiếng Anh, không dấu). Import từ
-  `react-router` và `react-router/dom` (bản 8 không còn `react-router-dom`).
+  `react-router` và `react-router/dom` (bản 8 không còn `react-router-dom`). Trang quản trị mới đặt dưới
+  `RequireAuth`. `lazy` viết dạng hàm (`async () => ({ Component })`): dạng object bị react-router sửa tại chỗ,
+  router thứ hai dùng chung `routes` trong test sẽ mất trang.
 - **Thiết kế**: chỉ dùng token trong `DESIGN.md`. Giá trị ở `src/styles/tokens.css` (primitive → semantic),
   đưa thành class Tailwind ở `src/index.css` (`bg-success-bg`, `text-ink-2`, `text-page-title`,
   `rounded-pill`…); biến thể component viết bằng `cva` trong `src/components/ui`. Không dùng màu mặc định
@@ -99,8 +108,13 @@ Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặ
 - `typecheck` phải là `tsc -b`: `tsc --noEmit` với `tsconfig.json` gốc (`files: []`) không kiểm file nào.
 - MSW 3: tuỳ chọn là `onUnhandledFrame` (không còn `onUnhandledRequest` — tên cũ bị bỏ qua im lặng).
 - jsdom áp CORS như trình duyệt: trang test đặt cùng origin với API giả (`http://api.test`, xem
-  `vite.config.ts`). Production nếu API khác domain với CMS → backend phải cho phép CORS kèm header
-  `X-Request-Id` (backend hiện chưa cấu hình CORS).
+  `vite.config.ts`). Dev (proxy `/api`) và production đều gọi API cùng origin, production phải HTTPS: cookie
+  `admin_refresh` và header `X-Requested-With` dựa vào điều này, không cấu hình CORS.
+- Test trang trong khung phải có phiên: dùng `renderWithAuth` + `fakeAuthServer({ signedIn: true })`
+  (`src/features/auth/test/`); thiếu phiên thì `RequireAuth` đưa về trang đăng nhập.
+- Ô đang `disabled` không nhận focus: báo lỗi sau khi gửi thì đặt focus trong effect, khi form đã mở khoá.
+- Chữ vừa ẩn ở màn hình hẹp vừa cắt "…": `max-lg:sr-only truncate`, không dùng `lg:not-sr-only` (ghi đè
+  `truncate`). jsdom không bắt được lỗi bố cục → xem thật trên trình duyệt.
 - `axios` ghim đúng bản (không `^`); nâng bản thì kiểm changelog và `npm audit signatures`. Cũng ghim:
   `@dnd-kit/react`, `@dnd-kit/dom` (bản 0.x, API còn đổi), `sonner`.
 - Prettier chỉ định dạng `**/*.{ts,tsx}`: không chạy `prettier --write` lên file `.js` (vd.
