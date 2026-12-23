@@ -62,6 +62,8 @@ export function ProductVisibilityBadge({
 const ROW_NARROW =
   "max-md:grid max-md:h-auto max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:gap-y-1 max-md:py-3"
 const STACKED = "max-md:col-start-2 max-md:text-left"
+/** Danh mục và cập nhật chỉ hiện khi đủ chỗ, để cột menu không bị đẩy ra ngoài khung (vùng nội dung ở 1024px chỉ 720px). */
+const WIDE_ONLY = "max-xl:hidden"
 
 function ProductRow({
   product,
@@ -93,20 +95,24 @@ function ProductRow({
       <TableCell className="w-16 pr-0 max-md:row-span-4">
         <ProductThumb url={product.images[0]?.url} />
       </TableCell>
-      <TableCell className="max-w-80">
+      {/* Cột tên lấy phần rộng còn lại; tên dài tối đa hai dòng thay vì đẩy cột khác. */}
+      <TableCell className="md:w-full md:max-w-0">
         <Link
           to={productEditPath(product.id)}
           state={linkState}
-          className="block truncate rounded-sm text-body-strong text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring max-md:whitespace-normal"
+          title={product.name}
+          className="line-clamp-2 rounded-sm text-body-strong text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring max-md:line-clamp-none"
         >
           {product.name}
         </Link>
         <span className="block text-caption text-ink-2">{product.sku}</span>
       </TableCell>
-      <TableCell className="text-ink-2 max-md:hidden">
-        {product.categoryName}
+      <TableCell className={cn("min-w-32 text-ink-2", WIDE_ONLY)}>
+        <span className="line-clamp-2">{product.categoryName}</span>
       </TableCell>
-      <TableCell className={cn("text-right tabular-nums", STACKED)}>
+      <TableCell
+        className={cn("text-right tabular-nums xl:whitespace-nowrap", STACKED)}
+      >
         {t.products.pricePerUnit(formatVnd(product.price), product.unit)}
       </TableCell>
       <TableCell className={cn("text-right tabular-nums", STACKED)}>
@@ -124,7 +130,7 @@ function ProductRow({
       <TableCell className={STACKED}>
         <ProductVisibilityBadge product={product} index={index} />
       </TableCell>
-      <TableCell className="text-right max-md:hidden">
+      <TableCell className={cn("text-right", WIDE_ONLY)}>
         <UpdatedAt iso={product.updatedAt} now={now} />
       </TableCell>
       {actions && (
@@ -169,11 +175,11 @@ export function ProductTable({
               <span className="sr-only">{columns.image}</span>
             </TableHead>
             <TableHead>{columns.name}</TableHead>
-            <TableHead className="max-md:hidden">{columns.category}</TableHead>
+            <TableHead className={WIDE_ONLY}>{columns.category}</TableHead>
             <TableHead className="text-right">{columns.price}</TableHead>
             <TableHead className="text-right">{columns.stock}</TableHead>
             <TableHead>{columns.visibility}</TableHead>
-            <TableHead className="text-right max-md:hidden">
+            <TableHead className={cn("text-right", WIDE_ONLY)}>
               {columns.updatedAt}
             </TableHead>
             {renderActions && (
