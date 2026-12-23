@@ -14,12 +14,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { toApiErrorLike } from "@/lib/api/to-api-error"
 import { t } from "@/locales"
 
 import { categoryKeys } from "../api/category-keys"
 import { useRemoveCategory } from "../api/use-category-mutations"
 import { mapCategoryError } from "../lib/category-errors"
-import { toApiErrorLike } from "../lib/to-api-error"
 import type { AdminCategory, CategoryErrorKey } from "../lib/types"
 
 type Banner = { messageKey: CategoryErrorKey; traceId: string | null }

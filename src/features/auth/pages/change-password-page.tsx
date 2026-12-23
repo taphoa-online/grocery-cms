@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Loader2Icon } from "lucide-react"
 
+import { describedBy, FieldMessage } from "@/components/patterns/field-message"
 import { PageHeader } from "@/components/layout/page-header"
 import { InlineBanner } from "@/components/patterns/inline-banner"
 import { notify } from "@/components/patterns/notify"
@@ -9,7 +10,6 @@ import { Label } from "@/components/ui/label"
 import { t } from "@/locales"
 
 import { useChangePassword } from "../api/use-change-password"
-import { describedBy, FieldMessage } from "../components/field-message"
 import { LockBanner } from "../components/lock-banner"
 import { PasswordInput } from "../components/password-input"
 import { mapPasswordError, toAuthErrorLike } from "../lib/auth-errors"

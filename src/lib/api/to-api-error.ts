@@ -1,6 +1,14 @@
-import { CLIENT_ERROR_CODES, isApiError } from "@/lib/api/api-error"
+import {
+  CLIENT_ERROR_CODES,
+  isApiError,
+  type ApiError,
+} from "@/lib/api/api-error"
 
-import type { ApiErrorLike } from "./category-errors"
+/** Phần của ApiError mà hàm cần — test truyền object thường. */
+export type ApiErrorLike = Pick<
+  ApiError,
+  "status" | "code" | "fieldErrors" | "traceId"
+>
 
 /** Lỗi bất kỳ từ mutation → ApiErrorLike; lỗi không phải ApiError (lỗi lập trình) coi như UNKNOWN. */
 export function toApiErrorLike(error: unknown): ApiErrorLike {

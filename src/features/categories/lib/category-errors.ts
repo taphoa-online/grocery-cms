@@ -1,5 +1,5 @@
-import { CLIENT_ERROR_CODES, type ApiError } from "@/lib/api/api-error"
-import type { FieldError } from "@/lib/api/api-error"
+import { CLIENT_ERROR_CODES, type FieldError } from "@/lib/api/api-error"
+import type { ApiErrorLike } from "@/lib/api/to-api-error"
 
 import type {
   AdminCategory,
@@ -13,12 +13,6 @@ import type {
   UiErrorDecision,
   UiErrorResult,
 } from "./types"
-
-/** Phần của ApiError mà hàm cần — test truyền object thường. */
-export type ApiErrorLike = Pick<
-  ApiError,
-  "status" | "code" | "fieldErrors" | "traceId"
->
 
 /** Mã lỗi backend của danh mục (../grocery-backend/docs/api/categories.md). */
 export const CATEGORY_ERROR_CODES = {

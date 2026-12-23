@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { notify } from "@/components/patterns/notify"
+import { toApiErrorLike } from "@/lib/api/to-api-error"
 import { t } from "@/locales"
 
 import { mapCategoryError, toggleConflictOutcome } from "../lib/category-errors"
@@ -11,7 +12,6 @@ import {
   planLevelMove,
   planStepMove,
 } from "../lib/category-tree"
-import { toApiErrorLike } from "../lib/to-api-error"
 import type {
   AdminCategory,
   CategoryTree,
