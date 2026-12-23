@@ -1,5 +1,8 @@
 export const PROACTIVE_MAX_LEAD_MS = 60_000
 
+/** Gia hạn lỗi tạm thời (mạng, 5xx) mà vẫn đăng nhập → kiểm lại sau chừng này. */
+export const PROACTIVE_RETRY_MS = 30_000
+
 /**
  * Bao lâu nữa (ms) thì kiểm gia hạn chủ động: trước lúc thẻ hết hạn một khoảng `lead = min(60 s, tuổi thẻ / 2)`
  * (research R5). Chặn ở nửa tuổi thẻ để thẻ ngắn (môi trường thử) không gia hạn liên tục. Đầu vào hỏng → null.

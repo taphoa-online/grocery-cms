@@ -11,6 +11,7 @@ import {
   type SignedOutReason,
 } from "../lib/auth-state"
 import {
+  PROACTIVE_RETRY_MS,
   proactiveRefreshDelayMs,
   shouldRefreshProactively,
 } from "../lib/proactive-refresh"
@@ -36,7 +37,11 @@ export type AuthSessionDeps = {
   setTimer?: (fn: () => void, ms: number) => TimerHandle
   clearTimer?: (handle: TimerHandle) => void
   /** Lần tương tác gần nhất (gia hạn chủ động, Q2). Không có → không gia hạn chủ động. */
-  tracker?: { lastInteractionAt(): number | null }
+  tracker?: {
+    lastInteractionAt(): number | null
+    /** Gọi một lần ở lần tương tác kế tiếp; trả hàm huỷ. */
+    onNextInteraction(listener: () => void): () => void
+  }
   /** Kênh giữa các tab: phát / nhận tin đăng xuất (Q3). */
   channel?: AuthChannel
 }
@@ -80,32 +85,50 @@ export function createAuthSession({
 }: AuthSessionDeps) {
   let state = initialState
   let timer: TimerHandle | null = null
+  let stopWaiting: (() => void) | null = null
   const listeners = new Set<() => void>()
 
-  function cancelTimer() {
+  function cancelProactive() {
     if (timer !== null) clearTimer(timer)
     timer = null
+    stopWaiting?.()
+    stopWaiting = null
   }
 
-  /** Hẹn giờ kiểm gia hạn chủ động cho thẻ hiện tại. Tới giờ: còn tương tác thì gia hạn, không thì để thẻ hết. */
+  /**
+   * Tới giờ kiểm: vừa có tương tác thì gia hạn; không thì chờ lần tương tác kế tiếp rồi gia hạn ngay. Không chờ
+   * thì người dùng nghỉ vài phút rồi gõ form dài sẽ hết phiên giữa chừng (SC-010). Không ai chạm thì không gia
+   * hạn, phiên tự hết ở máy chủ (SC-011).
+   */
+  function checkProactive() {
+    timer = null
+    if (state.status !== "signed-in") return
+    const active = shouldRefreshProactively({
+      now: clock(),
+      lastInteractionAt: tracker?.lastInteractionAt() ?? null,
+      idleWindowMs: state.session.lifetimeMs,
+    })
+    if (active) {
+      void flight.run()
+      return
+    }
+    stopWaiting =
+      tracker?.onNextInteraction(() => {
+        stopWaiting = null
+        void flight.run()
+      }) ?? null
+  }
+
+  /** Hẹn giờ kiểm gia hạn chủ động cho thẻ hiện tại. */
   function scheduleProactive(session: Session) {
-    cancelTimer()
+    cancelProactive()
     const delay = proactiveRefreshDelayMs({
       expiresAt: session.expiresAt,
       lifetimeMs: session.lifetimeMs,
       now: clock(),
     })
     if (delay === null) return
-    timer = setTimer(() => {
-      timer = null
-      if (state.status !== "signed-in") return
-      const active = shouldRefreshProactively({
-        now: clock(),
-        lastInteractionAt: tracker?.lastInteractionAt() ?? null,
-        idleWindowMs: state.session.lifetimeMs,
-      })
-      if (active) void flight.run()
-    }, delay)
+    timer = setTimer(checkProactive, delay)
   }
 
   function dispatch(event: AuthEvent) {
@@ -114,7 +137,7 @@ export function createAuthSession({
     if (next === prev) return
     state = next
     if (next.status === "signed-in") scheduleProactive(next.session)
-    else cancelTimer()
+    else cancelProactive()
     if (prev.status !== "signed-out" && next.status === "signed-out")
       onSessionEnded?.()
     listeners.forEach((listener) => listener())
@@ -161,6 +184,12 @@ export function createAuthSession({
         type: "RESTORE_FAILED",
         traceId: isApiError(outcome.error) ? outcome.error.traceId : null,
       })
+    else if (
+      state.status === "signed-in" &&
+      timer === null &&
+      stopWaiting === null
+    )
+      timer = setTimer(checkProactive, PROACTIVE_RETRY_MS)
     return outcome
   })
 
@@ -208,10 +237,13 @@ export function createAuthSession({
 
     /**
      * Đăng xuất (FR-022): gọi máy chủ thu hồi phiên; thành công hay lỗi đều kết thúc phiên phía trang và báo các
-     * tab khác. Việc chuyển sang trang đăng nhập do RequireAuth làm theo trạng thái.
+     * tab khác. Việc chuyển sang trang đăng nhập do RequireAuth làm theo trạng thái. Đang gia hạn (vd. chính cú
+     * bấm "Đăng xuất" kích hoạt) thì chờ xong đã: chạy chồng, `/refresh` có thể nhận 401 và đổi lý do kết thúc.
      */
     async logout(): Promise<void> {
+      if (flight.isRunning()) await flight.run()
       if (state.status !== "signed-in") return
+      cancelProactive()
       try {
         await authApi.logout()
       } catch {
