@@ -49,6 +49,9 @@ http://localhost:8080 — chạy `grocery-backend` trước (xem README của re
 Trỏ `VITE_API_BASE_URL` sang domain khác thì không đăng nhập được: cookie `admin_refresh` là `SameSite=Strict` +
 `Secure`, và backend không bật CORS.
 
+Reverse proxy phải cho thân request **≥ 6MB** (ảnh tối đa 5MB, vd. nginx `client_max_body_size 6m`) và chờ phản hồi
+**≥ 120 giây**, nếu không tải ảnh sẽ lỗi 413 hoặc 504.
+
 Biến `VITE_*` được nhúng vào JavaScript gửi cho trình duyệt: không đặt secret ở đây.
 
 ## CI
