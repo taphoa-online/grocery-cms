@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import { t } from "@/locales"
 
-import { mapLoginError, type AuthErrorLike } from "./auth-errors"
+import {
+  mapLoginError,
+  mapPasswordError,
+  type AuthErrorLike,
+} from "./auth-errors"
 
 const err = (overrides: Partial<AuthErrorLike>): AuthErrorLike => ({
   status: 400,
@@ -130,6 +134,117 @@ describe("mapLoginError", () => {
           1_000
         )
       ).toMatchObject({ kind: "locked", until: null })
+    }
+  )
+})
+
+describe("mapPasswordError", () => {
+  it("VALIDATION_FAILED có lỗi ô → lỗi dưới ô, focus theo thứ tự form", () => {
+    expect(
+      mapPasswordError(
+        err({
+          fieldErrors: [
+            fieldError("newPassword", "Qua ngan"),
+            fieldError("currentPassword", null),
+          ],
+        }),
+        0
+      )
+    ).toEqual({
+      kind: "fields",
+      fields: {
+        currentPassword: t.auth.fieldErrors.server,
+        newPassword: "Qua ngan",
+      },
+      focus: "currentPassword",
+      clear: [],
+    })
+  })
+
+  it("VALIDATION_FAILED chỉ có ô lạ (vd. email) → banner chung", () => {
+    expect(
+      mapPasswordError(err({ fieldErrors: [fieldError("email")] }), 0)
+    ).toEqual({
+      kind: "banner",
+      tone: "danger",
+      message: t.auth.errors.validationFailed,
+      traceId: "trace-1",
+      clear: [],
+      focus: null,
+    })
+  })
+
+  it("AUTH_CURRENT_PASSWORD_INCORRECT → lỗi ô hiện tại, xoá + focus ô đó", () => {
+    expect(
+      mapPasswordError(
+        err({ status: 422, code: "AUTH_CURRENT_PASSWORD_INCORRECT" }),
+        0
+      )
+    ).toEqual({
+      kind: "fields",
+      fields: {
+        currentPassword: t.auth.fieldErrors.currentPasswordIncorrect,
+      },
+      focus: "currentPassword",
+      clear: ["currentPassword"],
+    })
+  })
+
+  it("AUTH_PASSWORD_UNCHANGED → lỗi ô mật khẩu mới, không xoá", () => {
+    expect(
+      mapPasswordError(err({ status: 422, code: "AUTH_PASSWORD_UNCHANGED" }), 0)
+    ).toEqual({
+      kind: "fields",
+      fields: { newPassword: t.auth.fieldErrors.passwordUnchanged },
+      focus: "newPassword",
+      clear: [],
+    })
+  })
+
+  it("AUTH_LOGIN_LOCKED có Retry-After → locked, xoá mật khẩu hiện tại", () => {
+    expect(
+      mapPasswordError(
+        err({ status: 429, code: "AUTH_LOGIN_LOCKED", retryAfterSeconds: 900 }),
+        1_000
+      )
+    ).toEqual({
+      kind: "locked",
+      until: 901_000,
+      traceId: "trace-1",
+      clear: ["currentPassword"],
+    })
+  })
+
+  it("AUTH_LOGIN_LOCKED thiếu Retry-After → locked không giờ mở", () => {
+    expect(
+      mapPasswordError(err({ status: 429, code: "AUTH_LOGIN_LOCKED" }), 1_000)
+    ).toMatchObject({ kind: "locked", until: null })
+  })
+
+  it("SESSION_ENDED → không hiện gì", () => {
+    expect(
+      mapPasswordError(err({ status: 401, code: "SESSION_ENDED" }), 0)
+    ).toEqual({ kind: "none" })
+  })
+
+  it("AUTH_FORBIDDEN → banner câu không có quyền", () => {
+    expect(
+      mapPasswordError(err({ status: 403, code: "AUTH_FORBIDDEN" }), 0)
+    ).toMatchObject({
+      kind: "banner",
+      tone: "danger",
+      message: t.errors.byCode.AUTH_FORBIDDEN,
+    })
+  })
+
+  it.each(["NETWORK_ERROR", "INTERNAL_ERROR", "MA_LA"])(
+    "%s → banner câu có sẵn theo code, kèm mã tra cứu",
+    (code) => {
+      expect(mapPasswordError(err({ status: 500, code }), 0)).toMatchObject({
+        kind: "banner",
+        traceId: "trace-1",
+        clear: [],
+      })
     }
   )
 })
