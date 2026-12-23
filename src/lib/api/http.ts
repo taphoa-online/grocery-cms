@@ -1,7 +1,10 @@
 import axios, { type AxiosInstance } from "axios"
 
 import type { AuthBridge } from "@/lib/api/auth-bridge"
-import { authRequestInterceptor } from "@/lib/api/auth-interceptor"
+import {
+  authRequestInterceptor,
+  authResponseInterceptor,
+} from "@/lib/api/auth-interceptor"
 import {
   apiErrorInterceptor,
   randomRequestId,
@@ -47,6 +50,12 @@ export function createHttp({
 
   instance.interceptors.request.use(requestIdInterceptor(generateRequestId))
   if (auth) instance.interceptors.request.use(authRequestInterceptor(auth))
+  // Thứ tự quan trọng: gia hạn khi 401 chạy trước khi lỗi bị đổi thành ApiError.
+  if (auth)
+    instance.interceptors.response.use(
+      undefined,
+      authResponseInterceptor(instance, auth)
+    )
   instance.interceptors.response.use(undefined, apiErrorInterceptor)
 
   return instance
