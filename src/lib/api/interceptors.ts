@@ -36,6 +36,7 @@ export function apiErrorInterceptor(error: unknown): Promise<never> {
     data: error.response?.data,
     transportCode: error.code,
     requestId: typeof sentId === "string" ? sentId : null,
+    retryAfter: error.response?.headers?.["retry-after"],
   })
   return Promise.reject(new ApiError(info, { cause: error }))
 }

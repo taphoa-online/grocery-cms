@@ -162,6 +162,25 @@ describe("api client", () => {
     })
   })
 
+  it("429 có Retry-After → ApiError.retryAfterSeconds", async () => {
+    server.use(
+      http.post(`${API}/admin/auth/login`, () =>
+        HttpResponse.json(
+          { code: "AUTH_LOGIN_LOCKED", errors: [], traceId: "t-429" },
+          { status: 429, headers: { "Retry-After": "900" } }
+        )
+      )
+    )
+
+    const error = await catchError(makeApi().post("/admin/auth/login", {}))
+
+    expect(error).toMatchObject({
+      status: 429,
+      code: "AUTH_LOGIN_LOCKED",
+      retryAfterSeconds: 900,
+    })
+  })
+
   it("mất mạng → NETWORK_ERROR", async () => {
     server.use(http.get(`${API}/admin/categories`, () => HttpResponse.error()))
 

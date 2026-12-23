@@ -63,6 +63,20 @@ export type HttpFailure = {
   /** `AxiosError.code`, vd. ERR_NETWORK, ECONNABORTED. */
   transportCode?: string
   requestId?: string | null
+  /** Header `Retry-After` của phản hồi (429). */
+  retryAfter?: unknown
+}
+
+/**
+ * Header `Retry-After` dạng số giây nguyên ≥ 0 → số giây. Dạng ngày giờ HTTP, số âm, số lẻ, chữ → null
+ * (backend chỉ gửi số giây; giờ thử lại tính từ lúc nhận phản hồi, không tin đồng hồ máy chủ).
+ */
+export function parseRetryAfter(value: unknown): number | null {
+  if (typeof value === "number")
+    return Number.isInteger(value) && value >= 0 ? value : null
+  if (typeof value !== "string") return null
+  const trimmed = value.trim()
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : null
 }
 
 const TIMEOUT_CODES = new Set(["ECONNABORTED", "ETIMEDOUT"])
@@ -72,7 +86,10 @@ export function toApiErrorInfo(failure: HttpFailure): ApiErrorInfo {
   const requestId = failure.requestId ?? null
 
   if (typeof failure.status === "number" && failure.status > 0) {
-    return parseProblem(failure.status, failure.data, requestId)
+    return {
+      ...parseProblem(failure.status, failure.data, requestId),
+      retryAfterSeconds: parseRetryAfter(failure.retryAfter),
+    }
   }
 
   const code =
@@ -89,5 +106,6 @@ export function toApiErrorInfo(failure: HttpFailure): ApiErrorInfo {
     detail: null,
     fieldErrors: [],
     traceId: requestId,
+    retryAfterSeconds: null,
   }
 }

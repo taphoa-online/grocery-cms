@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { parseProblem, toApiErrorInfo } from "@/lib/api/problem"
+import {
+  parseProblem,
+  parseRetryAfter,
+  toApiErrorInfo,
+} from "@/lib/api/problem"
 
 const conflict = {
   type: "about:blank",
@@ -128,7 +132,32 @@ describe("toApiErrorInfo", () => {
       detail: null,
       fieldErrors: [],
       traceId: "req-1",
+      retryAfterSeconds: null,
     })
+  })
+
+  it("429 có Retry-After → retryAfterSeconds", () => {
+    expect(
+      toApiErrorInfo({
+        status: 429,
+        data: { code: "AUTH_LOGIN_LOCKED" },
+        retryAfter: "900",
+      }).retryAfterSeconds
+    ).toBe(900)
+  })
+
+  it("429 không có Retry-After → null", () => {
+    expect(
+      toApiErrorInfo({ status: 429, data: { code: "AUTH_LOGIN_LOCKED" } })
+        .retryAfterSeconds
+    ).toBeNull()
+  })
+
+  it("lỗi mạng bỏ qua Retry-After → null", () => {
+    expect(
+      toApiErrorInfo({ transportCode: "ERR_NETWORK", retryAfter: "60" })
+        .retryAfterSeconds
+    ).toBeNull()
   })
 
   it.each(["ECONNABORTED", "ETIMEDOUT"])("%s → TIMEOUT", (transportCode) => {
@@ -148,5 +177,35 @@ describe("toApiErrorInfo", () => {
 
   it("có status nhưng không có body → UNEXPECTED_RESPONSE", () => {
     expect(toApiErrorInfo({ status: 503 }).code).toBe("UNEXPECTED_RESPONSE")
+  })
+})
+
+describe("parseRetryAfter", () => {
+  it.each([
+    ["900", 900],
+    ["0", 0],
+    [" 60 ", 60],
+    [900, 900],
+    [0, 0],
+  ])("%j → %i giây", (value, expected) => {
+    expect(parseRetryAfter(value)).toBe(expected)
+  })
+
+  it.each([
+    "-1",
+    "1.5",
+    "abc",
+    "Wed, 21 Oct 2026 07:28:00 GMT",
+    "",
+    "  ",
+    null,
+    undefined,
+    -1,
+    1.5,
+    Number.NaN,
+    ["900"],
+    {},
+  ])("%j → null", (value) => {
+    expect(parseRetryAfter(value)).toBeNull()
   })
 })

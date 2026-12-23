@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatUpdatedAt } from "@/lib/datetime"
+import { formatTimeOfDay, formatUpdatedAt } from "@/lib/datetime"
 
 // 2026-12-22 10:00 giờ VN
 const now = new Date("2026-12-22T03:00:00Z")
@@ -60,5 +60,25 @@ describe("formatUpdatedAt", () => {
     expect(
       formatUpdatedAt("2026-12-22T02:30:00Z", new Date(Number.NaN))
     ).toBeNull()
+  })
+})
+
+describe("formatTimeOfDay", () => {
+  it("giờ Việt Nam HH:mm", () => {
+    expect(formatTimeOfDay(Date.parse("2026-12-23T08:15:00Z"))).toBe("15:15")
+  })
+
+  it("qua nửa đêm theo giờ Việt Nam", () => {
+    expect(formatTimeOfDay(new Date("2026-12-23T23:30:00Z"))).toBe("06:30")
+  })
+
+  it("múi giờ tuỳ chọn", () => {
+    expect(formatTimeOfDay(Date.parse("2026-12-23T08:15:00Z"), "UTC")).toBe(
+      "08:15"
+    )
+  })
+
+  it.each([Number.NaN, new Date("x")])("%s → null", (at) => {
+    expect(formatTimeOfDay(at)).toBeNull()
   })
 })
