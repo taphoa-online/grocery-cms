@@ -415,6 +415,86 @@ export const vi = {
         "Số tồn vừa được người khác đổi nhưng chưa đọc được số mới nhất.",
     },
 
+    /** Ảnh sản phẩm. */
+    images: {
+      title: (count: number, max: number) => `Ảnh sản phẩm ${count}/${max}`,
+      gridLabel: "Ảnh của sản phẩm",
+      add: "Thêm ảnh",
+      rules: "JPEG, PNG hoặc WebP, tối đa 5MB mỗi ảnh.",
+      locationHint:
+        "Ảnh chụp điện thoại có thể kèm vị trí chụp; người xem ảnh có thể đọc được.",
+      empty: "Chưa có ảnh nào.",
+      full: (max: number) => `Đã đủ ${max} ảnh. Gỡ bớt để thêm ảnh khác.`,
+      cover: "Ảnh đại diện",
+      position: (n: number) => `Ảnh ${n}`,
+      alt: (n: number, product: string) => `Ảnh ${n} của ${product}`,
+      locked: {
+        first: "Đã ở đầu",
+        last: "Đã ở cuối",
+        busy: "Chờ thao tác ảnh đang chạy xong",
+      },
+      menu: {
+        trigger: (name: string) => `Thao tác cho ${name}`,
+        makeCover: "Đặt làm ảnh đại diện",
+        moveForward: "Chuyển lên trước",
+        moveBack: "Chuyển ra sau",
+        remove: "Gỡ ảnh",
+      },
+      reorder: {
+        handle: (name: string) => `Kéo để sắp xếp ${name}`,
+        instructions:
+          "Nhấn Space để nhấc, các phím mũi tên để di chuyển, Space để thả, Esc để huỷ.",
+        picked: (name: string) => `Đã nhấc ${name}.`,
+        over: (name: string, position: number) =>
+          `${name} đang ở vị trí ${position}.`,
+        canceled: (name: string) => `Đã huỷ di chuyển ${name}.`,
+        moved: (from: number, to: number) =>
+          to === 1
+            ? `Đã chuyển ảnh ${from} lên đầu, làm ảnh đại diện.`
+            : `Đã chuyển ảnh ${from} tới vị trí ${to}.`,
+      },
+      remove: {
+        title: "Gỡ ảnh này?",
+        description: "Ảnh sẽ bị xoá, không khôi phục được.",
+        confirm: "Gỡ ảnh",
+        removing: "Đang gỡ…",
+        done: "Đã gỡ ảnh",
+      },
+      uploadList: "Tệp đang tải lên",
+      announce: (fileName: string, status: string) => `${fileName}: ${status}`,
+      actionFor: (action: string, fileName: string) => `${action} ${fileName}`,
+      recheck: "Kiểm tra lại",
+      dismiss: "Bỏ qua",
+      readFailed:
+        "Chưa kiểm tra được ảnh trên máy chủ nên chưa tải lại. Thử lại sau ít phút.",
+      status: {
+        queued: "Đang chờ",
+        uploading: "Đang tải lên",
+        uploadingPercent: (percent: number) => `Đang tải lên ${percent}%`,
+        saved: "Đã tải lên",
+        uncertain:
+          "Chưa nhận được kết quả nên chưa biết ảnh đã lưu chưa. Kiểm tra lại trước khi tải tiếp.",
+      },
+      /** Vì sao một tệp chưa được tải lên (UploadReason). */
+      reasons: {
+        tooLarge: "Tệp lớn hơn 5MB. Chọn ảnh nhỏ hơn.",
+        empty: "Tệp rỗng, không có nội dung.",
+        wrongType: "Chỉ nhận ảnh JPEG, PNG hoặc WebP.",
+        noSlot: "Không tải vì đã đủ 8 ảnh.",
+        invalidImage: "Tệp không phải ảnh hợp lệ. Chọn tệp khác.",
+        limitReached: "Sản phẩm đã đủ 8 ảnh nên chưa lưu ảnh này.",
+        storeUnavailable:
+          "Kho ảnh tạm không truy cập được. Thử lại sau ít phút.",
+        productGone: "Sản phẩm này đã bị xoá.",
+        forbidden: FORBIDDEN,
+        connection: "Mất kết nối, ảnh chưa được lưu.",
+        server: "Hệ thống đang gặp lỗi, ảnh chưa được lưu.",
+        maybeSaved:
+          "Ảnh có thể đã được lưu. Xem lại các ảnh ở trên trước khi tải lại.",
+        stopped: "Chưa tải vì tệp trước gặp lỗi.",
+      },
+    },
+
     /** Xoá sản phẩm. */
     remove: {
       confirmTitle: (name: string) => `Xoá sản phẩm ${name}?`,
