@@ -99,8 +99,15 @@ export function ProductsPage() {
   }
   const toggleVisibility = useToggleProductVisibility(setFlashId)
 
+  // Bộ lọc vừa yêu cầu: đường dẫn đổi trước khi trang vẽ lại, thao tác ngay sau đó không được dùng `params` cũ.
+  const latestParams = useRef(params)
+  useEffect(() => {
+    latestParams.current = params
+  }, [params])
   const go = (next: ListParams, options?: { replace: boolean }) => {
-    if (next !== params) setSearch(toSearchParams(next), options)
+    if (next === latestParams.current) return
+    latestParams.current = next
+    setSearch(toSearchParams(next), options)
   }
   const clearFilters = () => {
     setClearCount((n) => n + 1)
@@ -245,7 +252,7 @@ export function ProductsPage() {
           params={params}
           categories={categories}
           onChange={(change, options) =>
-            go(changeFilters(params, change), options)
+            go(changeFilters(latestParams.current, change), options)
           }
           onClear={clearFilters}
         />
