@@ -3,6 +3,7 @@ import { getErrorMessage } from "@/lib/error-message"
 import { t } from "@/locales"
 
 import { computeLockUntil } from "./lockout"
+import { PASSWORD_FIELDS } from "./password-form"
 
 /** Phần của ApiError mà map lỗi đăng nhập cần (dễ dựng trong test). */
 export type AuthErrorLike = Pick<
@@ -95,6 +96,47 @@ export function mapLoginError(
         clear: ["password"],
         focus: "password",
       })
+    default:
+      return banner(getErrorMessage(error.code, t.errors), error.traceId)
+  }
+}
+
+/** Lỗi đổi mật khẩu → cách hiển thị (contracts/ui-states.md "Đổi mật khẩu"). */
+export function mapPasswordError(
+  error: AuthErrorLike,
+  receivedAt: number
+): AuthErrorDecision {
+  switch (error.code) {
+    case "SESSION_ENDED":
+      return { kind: "none" }
+    case "VALIDATION_FAILED":
+      return (
+        fieldDecision(error, PASSWORD_FIELDS) ??
+        banner(t.auth.errors.validationFailed, error.traceId)
+      )
+    case "AUTH_CURRENT_PASSWORD_INCORRECT":
+      return {
+        kind: "fields",
+        fields: {
+          currentPassword: t.auth.fieldErrors.currentPasswordIncorrect,
+        },
+        focus: "currentPassword",
+        clear: ["currentPassword"],
+      }
+    case "AUTH_PASSWORD_UNCHANGED":
+      return {
+        kind: "fields",
+        fields: { newPassword: t.auth.fieldErrors.passwordUnchanged },
+        focus: "newPassword",
+        clear: [],
+      }
+    case "AUTH_LOGIN_LOCKED":
+      return {
+        kind: "locked",
+        until: computeLockUntil(error.retryAfterSeconds ?? null, receivedAt),
+        traceId: error.traceId,
+        clear: ["currentPassword"],
+      }
     default:
       return banner(getErrorMessage(error.code, t.errors), error.traceId)
   }
