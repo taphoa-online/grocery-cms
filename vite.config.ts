@@ -25,6 +25,8 @@ export default defineConfig({
     // Trang test cùng origin với API giả (giống dev: /api cùng origin qua proxy) → không có CORS preflight.
     environmentOptions: { jsdom: { url: "http://api.test/" } },
     setupFiles: "./src/test/setup.ts",
+    // Dài hơn vài lần `asyncUtilTimeout` (setup.ts) để lỗi báo đúng phần tử không tìm thấy, không báo hết giờ.
+    testTimeout: 15_000,
     env: { VITE_API_BASE_URL: TEST_API_BASE_URL },
   },
 })
