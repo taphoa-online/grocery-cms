@@ -189,6 +189,7 @@ Thang chữ CMS (base 14px vì bảng dày): `page-title` 24/32 · `section-titl
  sidebar 240px     nội dung căn trái, rộng tối đa 1200px, đệm 32px
 ```
 
+- Mục thanh bên: Tổng quan, Danh mục (icon `FolderTree`), Sản phẩm (icon `Package`).
 - Thanh bên trắng, mục đang chọn nền `brand-50` + chữ `brand-800` + vạch trái 3px `brand-600`.
 - Tiêu đề trang căn trái; nút chính đặt phải cùng hàng. Dòng tóm tắt dưới tiêu đề nói số lượng so với giới hạn (500).
 - Mọi nội dung căn trái. Cột số/thời gian căn phải.
@@ -316,7 +317,7 @@ Rẽ nhánh theo `code`, **không** theo `detail`. Bốn cách hiển thị:
 | `CATEGORY_NAME_DUPLICATED` (409) | tạo, sửa | Lỗi trường "Tên" | "Tên này đã có ở một danh mục khác. Đổi tên để tiếp tục." |
 | `CATEGORY_VERSION_CONFLICT` (409) | sửa | Banner **info** đầu sheet, giữ nguyên dữ liệu đang nhập cho tới khi bấm nút | "Danh mục này vừa được người khác thay đổi." · nút "Tải bản mới nhất" (thay toàn bộ giá trị form bằng bản mới, liệt kê các trường đã khác so với bản đang nhập). v1 không gộp từng trường |
 | `CATEGORY_VERSION_CONFLICT` (409) | ẩn/hiện từ menu dòng | **Không tự gửi lại.** Toast info + tải lại cây + dòng nháy `brand-100`. Nếu bản mới đã đúng trạng thái muốn → toast success thay vì info | "Bia vừa được người khác thay đổi. Kiểm tra lại rồi thao tác lần nữa." / "Bia đã được ẩn." |
-| `CATEGORY_IN_USE` (409) | xoá | Banner danger trong dialog xoá, nút Xoá bị khoá | "Còn danh mục con bên trong. Chuyển hoặc xoá chúng trước." |
+| `CATEGORY_IN_USE` (409) | xoá | Banner danger trong dialog xoá, nút Xoá bị khoá | "Còn danh mục con hoặc sản phẩm bên trong. Chuyển hoặc xoá chúng trước." |
 | `CATEGORY_PARENT_NOT_FOUND` (422) | tạo, sửa | Lỗi trường "Danh mục cha" + tải lại cây | "Danh mục cha này không còn nữa. Chọn danh mục khác." |
 | `CATEGORY_INVALID_PARENT` (422) | tạo, sửa | Lỗi trường "Danh mục cha" + tải lại cây (cha có thể vừa thành danh mục con) | "Chỉ chọn được danh mục gốc làm danh mục cha." |
 | `CATEGORY_LIMIT_REACHED` (422) | tạo, sửa | Banner warning + tải lại cây (bộ đếm cập nhật) | "Đã đạt giới hạn số danh mục (tối đa 500 danh mục, 50 danh mục con mỗi danh mục gốc). Xoá bớt hoặc chọn danh mục cha khác." — không dùng số trong `detail` vì CMS không đọc `detail` |
@@ -419,6 +420,79 @@ trang đăng nhập.
 | Hết phiên giữa chừng | Không toast; chuyển sang trang đăng nhập với banner hết phiên; dữ liệu form chưa lưu bị bỏ, không hỏi | — |
 | Mạng / 5xx / không phải problem+json | Giữ nguyên câu đã duyệt của từng màn hình (2.7, 2.9) | — |
 
+### 2.12 Sản phẩm
+
+Không thêm màu, cỡ chữ hay bo góc mới. Bảng, form, lỗi theo 2.3–2.10; dưới đây chỉ ghi phần khác hoặc thêm.
+
+#### Danh sách (`/products`)
+
+```
+Sản phẩm                                                        [ + Thêm sản phẩm ]
+57 sản phẩm
+[🔍 Tìm theo tên, SKU, mã vạch   ] [ Mọi danh mục ▾ ] [ Bật và tắt hiển thị ▾ ]  Xoá bộ lọc
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│      Tên                     Danh mục    Giá             Tồn    Hiển thị  Cập nhật │
+│ [▣]  Coca-Cola lon 330ml     Nước ngọt   10.000đ / lon    50    ● Đang…   09:30  ⋯ │
+│      SP000012                                                                      │
+│ [▣]  Bia Sài Gòn lon         Bia         14.000đ / lon  Hết hàng ○ Đang ẩn 22/12 ⋯ │
+└──────────────────────────────────────────────────────────────────────────────────┘
+1–20 trong 57                                             ‹ Trước   1  [2]  3   Sau ›
+```
+
+- Dòng cao 56px (hai dòng chữ; bảng danh mục vẫn 44px). Ảnh 40×40 bo 6px, viền hairline; chưa có ảnh hoặc ảnh lỗi → nền `surface-2` + icon
+  `ImageIcon` màu `ink-3`. Tên là liên kết tới trang sửa; SKU `caption`, `ink-2`.
+- Giá, tồn, cập nhật căn phải, số thẳng hàng. Tồn 0 → badge warning "Hết hàng".
+- Badge hiển thị: success "Đang hiển thị", neutral "Đang ẩn", warning "Ẩn theo danh mục" (tooltip "Khách không thấy vì danh mục Bia đang ẩn").
+- Bộ lọc trạng thái: "Bật và tắt hiển thị" / "Đang bật hiển thị" / "Đang tắt hiển thị". Danh mục con thụt vào dưới gốc; danh mục ẩn thêm
+  "(đang ẩn)".
+- Menu `⋯`: Sửa · Chỉnh tồn kho — Ẩn/Hiện với khách — Xoá.
+- Phân trang: nút ghost, trang hiện tại nền `brand-100` + `aria-current`; tối đa 7 ô số, phần giữa thay bằng "…"; ẩn khi chỉ có 1 trang.
+- Dưới 768px: danh sách một cột gồm ảnh, tên, giá, tồn, badge, menu; ẩn danh mục và cập nhật. Bộ lọc xếp dọc.
+
+#### Trang tạo và sửa
+
+```
+‹ Quay lại danh sách
+Coca-Cola lon 330ml                                   [ Huỷ ] [ Lưu thay đổi ]
+┌ Thông tin ─────────────────────────────┐  ┌ Hiển thị với khách ────────────┐
+│ Tên *                                  │  │ [●──] Bật                      │
+│ Danh mục *             Đơn vị bán *    │  │ Đường dẫn: /coca-cola-lon-330ml│
+│ Giá bán *  [ 10.000    đ ]             │  └────────────────────────────────┘
+│ SKU                    Mã vạch         │  ┌ Tồn kho ───────────────────────┐
+│ Thương hiệu                            │  │ 50      cập nhật 09:30         │
+│ Mô tả                                  │  │ [ Chỉnh tồn kho ]              │
+└────────────────────────────────────────┘  └────────────────────────────────┘
+┌ Ảnh sản phẩm  3/8 ───────────────────────────────────────── [ + Thêm ảnh ] ┐
+│ JPEG, PNG hoặc WebP, tối đa 5MB mỗi ảnh.                                   │
+│ Ảnh chụp điện thoại có thể kèm vị trí chụp; người xem ảnh có thể đọc được. │
+│ [ảnh 1: Đại diện ⠿ ⋯] [ảnh 2 ⠿ ⋯] [ảnh 3 ⠿ ⋯]                              │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+- Khối: khung trắng bo 12px, hairline, không bóng, đệm 24px. Hai cột từ 1024px (cột phải 320px), dưới đó một cột.
+- Nút lưu chỉ lưu khối Thông tin và Hiển thị. Tồn kho và ảnh lưu ngay, dưới tiêu đề hai khối có dòng "Lưu ngay khi thay đổi".
+- Tạo mới: tiêu đề "Thêm sản phẩm", nút "Thêm sản phẩm"; có ô "Tồn ban đầu"; khối Ảnh thay bằng dòng "Thêm ảnh sau khi tạo sản phẩm."
+- Dưới đường dẫn (chỉ đọc) có ghi chú "Đường dẫn không đổi khi đổi tên."
+- SKU khi tạo có gợi ý "Để trống để hệ thống tự tạo mã."
+- Xung đột, đã bị xoá, bỏ thay đổi chưa lưu: như 2.6 và 2.7.
+
+#### Ảnh
+
+- Ô vuông 144px, ảnh `object-contain` trên nền `surface-2`. Ảnh đầu có badge success "Ảnh đại diện".
+- Tay nắm ⠿ chỉ có với chuột từ 768px. Menu `⋯`: Đặt làm ảnh đại diện · Chuyển lên trước · Chuyển ra sau — Gỡ ảnh. Mục khoá có lý do.
+- Danh sách tệp đang tải nằm dưới lưới: tên tệp, thanh tiến độ 2px `brand-600`, trạng thái bằng chữ, "Thử lại", "Kiểm tra lại" hoặc "Bỏ qua".
+- Gỡ ảnh: hộp "Gỡ ảnh này?" · "Ảnh sẽ bị xoá, không khôi phục được." · "Huỷ" (focus) + "Gỡ ảnh".
+
+#### Chỉnh tồn kho
+
+Hộp thoại 400px: "Chỉnh tồn kho" · tên sản phẩm · "Hiện có: 50 lon" · ô "Số tồn mới" · gợi ý "Nhập tổng số đang có, không phải số nhập thêm." ·
+"Huỷ" + "Lưu tồn kho". Xung đột: banner info "Số tồn vừa đổi thành 45. Kiểm tra rồi lưu lại."
+
+#### Xoá
+
+"Xoá sản phẩm Coca-Cola lon 330ml?" · "Xoá vĩnh viễn cùng 3 ảnh, không khôi phục được. Còn 50 lon trong kho." · "Muốn tạm ngừng bán, chọn Ẩn với
+khách." · "Huỷ" (focus) + "Xoá sản phẩm".
+
 ---
 
 ## Phần 3 — Ánh xạ sang biến CSS của shadcn (`src/index.css`)
@@ -483,7 +557,7 @@ hoặc dùng chung qua gói sau này.
 | 1 | Xung đột 409 khi sửa | Banner + nút "Tải bản mới nhất": thay form bằng bản mới, liệt kê trường đã khác. Không gộp từng trường (mục 2.7). |
 | 2 | Sắp xếp | Thả là lưu ngay, cập nhật lạc quan; lỗi thì trả thứ tự cũ (mục 2.5). |
 | 3 | Ẩn danh mục gốc | Hỏi xác nhận khi gốc còn danh mục con đang hiện (mục 2.6). |
-| 4 | Xoá danh mục còn sản phẩm | Hoãn tới tính năng sản phẩm (004); v1 chỉ chặn khi còn danh mục con. |
+| 4 | Xoá danh mục còn sản phẩm | Backend chặn khi còn danh mục con hoặc sản phẩm (kể cả sản phẩm đang ẩn); câu báo nhắc cả hai. |
 | 5 | Tìm kiếm/lọc trên cây | Không có ở v1; kéo thả luôn bật. Xem lại khi số danh mục thực tế lớn. |
 | 6 | Giao diện tối | Ngoài phạm vi v1. |
 | 7 | Logo / tên thương hiệu | Chưa chốt — tạm "Tạp hoá CMS" ở thanh bên; đổi khi có tên chính thức. |
@@ -511,3 +585,14 @@ hoặc dùng chung qua gói sau này.
 | 24 | Sau khi chủ động đăng xuất | Không ghi nhớ trang; đăng nhập tiếp vào Tổng quan. |
 | 25 | Đang khôi phục đăng nhập | Mọi trang, kể cả trang đăng nhập, chỉ hiện màn hình chờ. |
 | 26 | Lỗi dùng chung | Không đủ quyền: câu chung theo `code` ở mọi màn hình. Mạng/5xx giữ câu đã duyệt của từng màn hình. |
+
+### Sản phẩm (2026-12-24, mục 2.12)
+
+| # | Câu hỏi | Quyết định v1 |
+|---|---|---|
+| 27 | Tạo / sửa ở đâu | Trang riêng có đường dẫn; tạo xong sang trang sửa để thêm ảnh; sửa xong ở lại trang. |
+| 28 | Chỉnh tồn kho | Hộp thoại riêng, từ menu dòng và trang sửa; nhập số tồn mới, không phải số cộng thêm. |
+| 29 | Ẩn sản phẩm | Không hỏi xác nhận. |
+| 30 | Gỡ ảnh | Hỏi xác nhận vì không lấy lại được. |
+| 31 | Vị trí chụp trong ảnh | CMS chỉ nhắc; máy chủ xoá khi nhận ảnh (việc của backend, trước khi chạy thật). |
+| 32 | Cảnh báo sắp hết hàng | Không ở v1; chỉ có "Hết hàng" khi tồn bằng 0. |
