@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { t } from "@/locales"
 
+import { isInsideToaster } from "./is-inside-toaster"
+import { useReturnFocus } from "./use-return-focus"
+
 /*
  * Khung trượt bên phải theo DESIGN.md 2.6: rộng 480px (màn hình hẹp: toàn bộ chiều rộng), bo 12px ở cạnh
  * trái, bóng overlay. Focus bị giữ trong khung khi mở và trả về nút mở khi đóng (Radix Dialog).
@@ -14,17 +17,15 @@ const Sheet = SheetPrimitive.Root
 const SheetTrigger = SheetPrimitive.Trigger
 const SheetClose = SheetPrimitive.Close
 
-/** Thao tác trên toast (vd. "Thử lại") không tính là bấm ra ngoài sheet. */
-function isInsideToaster(target: EventTarget | null) {
-  return target instanceof Element && !!target.closest("[data-sonner-toaster]")
-}
-
 function SheetContent({
   className,
   children,
   onInteractOutside,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content>) {
+  const autoFocus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus })
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
@@ -41,6 +42,7 @@ function SheetContent({
           if (isInsideToaster(event.target)) event.preventDefault()
           onInteractOutside?.(event)
         }}
+        {...autoFocus}
         {...props}
       >
         {children}

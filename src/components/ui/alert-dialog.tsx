@@ -4,6 +4,8 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+import { useReturnFocus } from "./use-return-focus"
+
 /*
  * Hộp xác nhận theo DESIGN.md 2.8: bo 12px, bóng overlay, không đóng khi bấm ra ngoài. Nút "Huỷ"
  * (AlertDialogCancel) nhận focus mặc định — Radix tự làm khi không chỉ định khác.
@@ -13,8 +15,11 @@ const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
 function AlertDialogContent({
   className,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  const autoFocus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus })
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay
@@ -27,6 +32,7 @@ function AlertDialogContent({
           "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-canvas p-6 text-ink shadow-overlay outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none",
           className
         )}
+        {...autoFocus}
         {...props}
       />
     </AlertDialogPrimitive.Portal>
