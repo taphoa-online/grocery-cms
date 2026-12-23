@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest"
 
+import { ApiError } from "@/lib/api/api-error"
+
 import type { AuthApi } from "../api/auth-api"
+import type { AuthState } from "../lib/auth-state"
 import type { Session } from "../lib/types"
 import { createAuthSession } from "./auth-session"
 
@@ -86,5 +89,351 @@ describe("createAuthSession (lõi)", () => {
 
     expect(store.getSnapshot()).toBe(before)
     expect(listener).not.toHaveBeenCalled()
+  })
+})
+
+const apiError = (status: number, code: string, traceId = "tr") =>
+  new ApiError({
+    status,
+    code,
+    title: null,
+    detail: null,
+    fieldErrors: [],
+    traceId,
+  })
+
+const tokenBody = (token: string, expiresIn = 300) => ({
+  accessToken: token,
+  tokenType: "Bearer",
+  expiresIn,
+  account: { email: "an@taphoa.vn", displayName: "An", role: "ADMIN" },
+})
+
+type Timer = { fn: () => void; at: number }
+
+/** Phiên với API giả, đồng hồ và hẹn giờ điều khiển tay. */
+function harness(
+  options: {
+    refresh?: () => Promise<unknown>
+    initialState?: AuthState
+    lastInteractionAt?: () => number | null
+  } = {}
+) {
+  let now = 0
+  const timers: Timer[] = []
+  const sleeps: number[] = []
+  const onSessionEnded = vi.fn()
+  const authApi = {
+    refresh: vi.fn(options.refresh ?? (async () => tokenBody("t-new"))),
+    login: vi.fn(async () => tokenBody("t-login")),
+    logout: vi.fn(async () => undefined),
+  } as unknown as AuthApi & { refresh: ReturnType<typeof vi.fn> }
+  const store = createAuthSession({
+    authApi,
+    clock: () => now,
+    onSessionEnded,
+    initialState: options.initialState ?? { status: "restoring" },
+    sleep: async (ms) => {
+      sleeps.push(ms)
+    },
+    setTimer: (fn, ms) => {
+      const timer = { fn, at: now + ms }
+      timers.push(timer)
+      return timer
+    },
+    clearTimer: (handle) => {
+      const i = timers.indexOf(handle as Timer)
+      if (i >= 0) timers.splice(i, 1)
+    },
+    tracker: { lastInteractionAt: options.lastInteractionAt ?? (() => null) },
+  })
+  return {
+    store,
+    authApi,
+    onSessionEnded,
+    timers,
+    sleeps,
+    setNow: (value: number) => {
+      now = value
+    },
+    /** Tua tới giờ hẹn kế tiếp và chạy nó. */
+    async fireNextTimer() {
+      const timer = timers.shift()
+      if (!timer) throw new Error("no timer")
+      now = timer.at
+      timer.fn()
+      await Promise.resolve()
+      await new Promise((r) => setTimeout(r, 0))
+    },
+  }
+}
+
+describe("createAuthSession — restore()", () => {
+  it("200 → signed-in với phiên từ phản hồi", async () => {
+    const { store } = harness()
+
+    await store.restore()
+
+    expect(store.getSnapshot()).toMatchObject({
+      status: "signed-in",
+      session: {
+        accessToken: "t-new",
+        expiresAt: 300_000,
+        lifetimeMs: 300_000,
+      },
+    })
+  })
+
+  it("401 AUTH_REQUIRED → signed-out không thông báo", async () => {
+    const { store } = harness({
+      refresh: async () => {
+        throw apiError(401, "AUTH_REQUIRED")
+      },
+    })
+
+    await store.restore()
+
+    expect(store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "none",
+    })
+  })
+
+  it("401 AUTH_SESSION_EXPIRED → signed-out kèm lý do hết phiên", async () => {
+    const { store } = harness({
+      refresh: async () => {
+        throw apiError(401, "AUTH_SESSION_EXPIRED")
+      },
+    })
+
+    await store.restore()
+
+    expect(store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "session-expired",
+    })
+  })
+
+  it("lỗi mạng → unreachable kèm traceId; Thử lại thành công → signed-in", async () => {
+    let fail = true
+    const { store } = harness({
+      refresh: async () => {
+        if (fail) throw apiError(0, "NETWORK_ERROR", "req-9")
+        return tokenBody("t-2")
+      },
+    })
+
+    await store.restore()
+    expect(store.getSnapshot()).toEqual({
+      status: "unreachable",
+      traceId: "req-9",
+    })
+
+    fail = false
+    const retry = store.restore()
+    expect(store.getSnapshot()).toEqual({ status: "restoring" })
+    await retry
+    expect(store.getSnapshot().status).toBe("signed-in")
+  })
+
+  it("phản hồi sai định dạng → unreachable", async () => {
+    const { store } = harness({ refresh: async () => ({ accessToken: "" }) })
+
+    await store.restore()
+
+    expect(store.getSnapshot().status).toBe("unreachable")
+  })
+
+  it("gọi restore() hai lần (StrictMode) → một request", async () => {
+    const { store, authApi } = harness()
+
+    await Promise.all([store.restore(), store.restore()])
+    await store.restore()
+
+    expect(authApi.refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it("409 → chờ 300 ms → thử lại → 200", async () => {
+    let n = 0
+    const { store, sleeps } = harness({
+      refresh: async () => {
+        n += 1
+        if (n === 1) throw apiError(409, "AUTH_REFRESH_RETRY")
+        return tokenBody("t-2")
+      },
+    })
+
+    await store.restore()
+
+    expect(sleeps).toEqual([300])
+    expect(store.getSnapshot().status).toBe("signed-in")
+  })
+
+  it("409 ba lần → signed-out (không còn phiên)", async () => {
+    const { store, authApi, sleeps } = harness({
+      refresh: async () => {
+        throw apiError(409, "AUTH_REFRESH_RETRY")
+      },
+    })
+
+    await store.restore()
+
+    expect(authApi.refresh).toHaveBeenCalledTimes(3)
+    expect(sleeps).toEqual([300, 300])
+    expect(store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "none",
+    })
+  })
+})
+
+describe("createAuthSession — recover()", () => {
+  const signedInState = (): AuthState => ({
+    status: "signed-in",
+    session: session("t-old"),
+  })
+
+  it("nhiều lời gọi cùng lúc → một lần /refresh, cùng thẻ mới", async () => {
+    const { store, authApi } = harness({ initialState: signedInState() })
+
+    const results = await Promise.all([
+      store.recover(),
+      store.recover(),
+      store.recover(),
+    ])
+
+    expect(authApi.refresh).toHaveBeenCalledTimes(1)
+    expect(results).toEqual([
+      { ok: true, accessToken: "t-new" },
+      { ok: true, accessToken: "t-new" },
+      { ok: true, accessToken: "t-new" },
+    ])
+    expect(store.getAccessToken()).toBe("t-new")
+  })
+
+  it("hết phiên → chuyển signed-out TRƯỚC khi trả kết quả", async () => {
+    const { store, onSessionEnded } = harness({
+      initialState: signedInState(),
+      refresh: async () => {
+        throw apiError(401, "AUTH_SESSION_EXPIRED")
+      },
+    })
+
+    const result = await store.recover()
+
+    expect(result).toMatchObject({ ok: false, reason: "expired" })
+    expect(store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "session-expired",
+    })
+    expect(onSessionEnded).toHaveBeenCalledTimes(1)
+  })
+
+  it("lỗi mạng khi đang dùng → vẫn đăng nhập, trả lỗi gốc", async () => {
+    const network = apiError(0, "NETWORK_ERROR")
+    const { store } = harness({
+      initialState: signedInState(),
+      refresh: async () => {
+        throw network
+      },
+    })
+
+    const result = await store.recover()
+
+    expect(result).toEqual({ ok: false, reason: "transient", error: network })
+    expect(store.getSnapshot().status).toBe("signed-in")
+  })
+
+  it("gia hạn về muộn sau endLocally → không sống lại, trả no-session", async () => {
+    let release!: () => void
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
+    const { store } = harness({
+      initialState: signedInState(),
+      refresh: async () => {
+        await gate
+        return tokenBody("t-late")
+      },
+    })
+
+    const pending = store.recover()
+    store.endLocally("logged-out")
+    release()
+    const result = await pending
+
+    expect(result).toMatchObject({ ok: false, reason: "no-session" })
+    expect(store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "logged-out",
+    })
+  })
+})
+
+describe("createAuthSession — gia hạn chủ động", () => {
+  it("có thẻ → hẹn giờ trước hạn min(60 s, tuổi/2)", async () => {
+    const { store, timers } = harness()
+
+    await store.restore()
+
+    expect(timers.map((t) => t.at)).toEqual([240_000])
+  })
+
+  it("thẻ 30 s → hẹn sau 15 s", async () => {
+    const { store, timers } = harness({
+      refresh: async () => tokenBody("t", 30),
+    })
+
+    await store.restore()
+
+    expect(timers.map((t) => t.at)).toEqual([15_000])
+  })
+
+  it("có tương tác trong cửa sổ → gia hạn, hẹn tiếp", async () => {
+    let interaction: number | null = null
+    const h = harness({ lastInteractionAt: () => interaction })
+    await h.store.restore()
+
+    interaction = 200_000
+    await h.fireNextTimer()
+
+    expect(h.authApi.refresh).toHaveBeenCalledTimes(2)
+    expect(h.timers.map((t) => t.at)).toEqual([240_000 + 240_000])
+  })
+
+  it("không tương tác → không gia hạn, không hẹn tiếp", async () => {
+    const h = harness()
+    await h.store.restore()
+
+    await h.fireNextTimer()
+
+    expect(h.authApi.refresh).toHaveBeenCalledTimes(1)
+    expect(h.timers).toEqual([])
+  })
+
+  it("12 chu kỳ thẻ liên tiếp có tương tác → 0 lần signed-out (SC-003)", async () => {
+    let now = 0
+    const h = harness({ lastInteractionAt: () => now - 1_000 })
+    const seen = new Set<string>()
+    h.store.subscribe(() => seen.add(h.store.getSnapshot().status))
+    await h.store.restore()
+
+    for (let i = 0; i < 12; i++) {
+      now = h.timers[0].at
+      await h.fireNextTimer()
+    }
+
+    expect(h.authApi.refresh).toHaveBeenCalledTimes(13)
+    expect(seen.has("signed-out")).toBe(false)
+    expect(h.store.getSnapshot().status).toBe("signed-in")
+  })
+
+  it("kết thúc phiên → huỷ hẹn giờ", async () => {
+    const h = harness()
+    await h.store.restore()
+
+    h.store.endLocally("logged-out")
+
+    expect(h.timers).toEqual([])
   })
 })
