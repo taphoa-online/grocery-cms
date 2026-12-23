@@ -33,6 +33,11 @@ export const CATEGORY_ERROR_CODES = {
   limitReached: "CATEGORY_LIMIT_REACHED",
 } as const
 
+/** Mã lỗi dùng chung mọi màn hình (không thuộc riêng danh mục). */
+const SHARED_CODES = {
+  forbidden: "AUTH_FORBIDDEN",
+} as const
+
 /** Chỉ các trường này có ô trên form; trường khác (version, id, orderedIds…) → banner. */
 const FORM_FIELDS: ReadonlySet<string> = new Set<CategoryFormField>([
   "name",
@@ -134,6 +139,16 @@ export function mapCategoryError(
     op === "reorder"
       ? toast("server", { retry: true, refetch: true, rollback: true })
       : toast("server", { retry: true })
+
+  // Phiên kết thúc khi đang chờ gia hạn: đã chuyển sang trang đăng nhập, không báo gì (kể cả khi tải cây).
+  if (error.code === CLIENT_ERROR_CODES.sessionEnded)
+    return result({ kind: "none" })
+
+  // Lỗi dùng chung có câu riêng trong t.errors.byCode (R14). Mạng / 5xx giữ câu đã duyệt (DESIGN.md 2.7).
+  if (error.code === SHARED_CODES.forbidden)
+    return op === "load"
+      ? banner("danger", "forbidden")
+      : toast("forbidden", { rollback: op === "reorder" })
 
   if (op === "load") return banner("danger", "loadFailed")
 

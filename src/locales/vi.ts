@@ -5,6 +5,9 @@
  * Giọng văn theo DESIGN.md 1.6: câu ngắn, viết hoa đầu câu, lỗi nói rõ chuyện gì xảy ra và làm gì tiếp.
  * Câu có biến viết dạng hàm.
  */
+/** Câu dùng chung ở bảng lỗi theo `code` và ở từng màn hình (một nguồn duy nhất). */
+const FORBIDDEN = "Tài khoản này không có quyền thực hiện thao tác."
+
 export const vi = {
   app: {
     name: "Tạp hoá CMS",
@@ -294,6 +297,7 @@ export const vi = {
       connection: "Chưa lưu được do lỗi kết nối. Thử lại sau ít phút.",
       server: "Hệ thống đang gặp lỗi nên chưa lưu được. Thử lại sau ít phút.",
       loadFailed: "Chưa tải được danh sách danh mục.",
+      forbidden: FORBIDDEN,
     },
   },
 
@@ -330,7 +334,7 @@ export const vi = {
       METHOD_NOT_ALLOWED: "Thao tác này không được hỗ trợ.",
       UNSUPPORTED_MEDIA_TYPE: "Định dạng dữ liệu gửi lên không được hỗ trợ.",
       INTERNAL_ERROR: "Hệ thống đang gặp lỗi. Thử lại sau ít phút.",
-      AUTH_FORBIDDEN: "Tài khoản này không có quyền thực hiện thao tác.",
+      AUTH_FORBIDDEN: FORBIDDEN,
       NETWORK_ERROR:
         "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.",
       TIMEOUT: "Máy chủ phản hồi quá lâu. Thử lại sau ít phút.",

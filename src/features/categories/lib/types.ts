@@ -170,8 +170,11 @@ export type CategoryErrorKey =
   | "connection"
   | "server"
   | "loadFailed"
+  | "forbidden"
 
 export type UiErrorDecision =
+  /** Không hiện gì: phiên đã kết thúc, app đang chuyển sang trang đăng nhập. */
+  | { kind: "none" }
   /** Lỗi gắn ô (+ phần không khớp ô → banner). */
   | { kind: "field"; errors: FormFieldErrors; unmatched: string[] }
   | {
