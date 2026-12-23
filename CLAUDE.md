@@ -115,6 +115,9 @@ Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặ
 - Ô đang `disabled` không nhận focus: báo lỗi sau khi gửi thì đặt focus trong effect, khi form đã mở khoá.
 - Chữ vừa ẩn ở màn hình hẹp vừa cắt "…": `max-lg:sr-only truncate`, không dùng `lg:not-sr-only` (ghi đè
   `truncate`). jsdom không bắt được lỗi bố cục → xem thật trên trình duyệt.
+- Tailwind 4: `outline-none` đi cùng `focus-visible:outline-2` tắt luôn viền focus (đặt `--tw-outline-style: none`).
+  Viền bằng `outline-*` thì bỏ `outline-none`; chỉ dùng `outline-none` khi viền làm bằng `ring-*`
+  (`src/test/focus-outline.test.ts` chặn).
 - `axios` ghim đúng bản (không `^`); nâng bản thì kiểm changelog và `npm audit signatures`. Cũng ghim:
   `@dnd-kit/react`, `@dnd-kit/dom` (bản 0.x, API còn đổi), `sonner`.
 - Prettier chỉ định dạng `**/*.{ts,tsx}`: không chạy `prettier --write` lên file `.js` (vd.

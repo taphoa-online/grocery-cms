@@ -58,7 +58,7 @@ export function AppShell({ sidebarFooter }: { sidebarFooter?: ReactNode }) {
                   <NavLink
                     to={to}
                     end={end}
-                    className="flex h-9 items-center gap-3 rounded-md px-3 text-body-strong text-ink-2 transition-colors outline-none hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-800 aria-[current=page]:shadow-[inset_3px_0_0_var(--color-brand-600)]"
+                    className="flex h-9 items-center gap-3 rounded-md px-3 text-body-strong text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-800 aria-[current=page]:shadow-[inset_3px_0_0_var(--color-brand-600)]"
                   >
                     <Icon className="size-4 shrink-0" aria-hidden />
                     <span className="sr-only lg:not-sr-only">{label}</span>
