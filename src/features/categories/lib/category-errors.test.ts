@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { FieldError } from "@/lib/api/api-error"
+import type { ApiErrorLike } from "@/lib/api/to-api-error"
 import { t } from "@/locales"
 
 import { makeCategory } from "../test/category-fixtures"
@@ -8,7 +9,6 @@ import {
   mapCategoryError,
   mapFieldErrors,
   toggleConflictOutcome,
-  type ApiErrorLike,
 } from "./category-errors"
 import type {
   CategoryErrorKey,

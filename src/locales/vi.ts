@@ -8,6 +8,13 @@
 /** Câu dùng chung ở bảng lỗi theo `code` và ở từng màn hình (một nguồn duy nhất). */
 const FORBIDDEN = "Tài khoản này không có quyền thực hiện thao tác."
 
+const DISCARD = {
+  title: "Bỏ thay đổi chưa lưu?",
+  description: "Những gì vừa nhập sẽ mất.",
+  keep: "Tiếp tục sửa",
+  confirm: "Bỏ thay đổi",
+}
+
 export const vi = {
   app: {
     name: "Tạp hoá CMS",
@@ -24,6 +31,12 @@ export const vi = {
     loading: "Đang tải",
     traceId: (id: string) => `Mã tra cứu: ${id}`,
     copyTraceId: "Sao chép mã tra cứu",
+    /** Bộ đếm ký tự dưới ô nhập. */
+    counter: (count: number, max: number) => `${count}/${max}`,
+    counterLabel: (count: number, max: number) =>
+      `Đã nhập ${count} trên tối đa ${max} ký tự`,
+    /** Rời màn hình khi còn dữ liệu chưa lưu. */
+    discard: DISCARD,
   },
 
   nav: {
@@ -213,9 +226,6 @@ export const vi = {
       parentNone: "Không có (danh mục gốc)",
       parentHint: "Chỉ danh mục gốc mới chứa được danh mục con.",
       parentFullOption: (name: string, max: number) => `${name} (đã đủ ${max})`,
-      counter: (count: number, max: number) => `${count}/${max}`,
-      counterLabel: (count: number, max: number) =>
-        `Đã nhập ${count} trên tối đa ${max} ký tự`,
       save: "Lưu",
       saving: "Đang lưu…",
       titleEdit: "Sửa danh mục",
@@ -254,10 +264,8 @@ export const vi = {
         server: "Giá trị chưa hợp lệ.",
       },
       discard: {
-        title: "Bỏ thay đổi chưa lưu?",
+        ...DISCARD,
         description: "Những gì vừa nhập trong khung này sẽ mất.",
-        keep: "Tiếp tục sửa",
-        confirm: "Bỏ thay đổi",
       },
     },
 

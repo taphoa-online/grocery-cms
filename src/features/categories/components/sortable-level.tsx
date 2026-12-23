@@ -1,6 +1,6 @@
 /*
  * NƠI DUY NHẤT import @dnd-kit/* (research R1): thư viện còn ở bản 0.x, gói lại một chỗ để đổi bản / đổi thư
- * viện chỉ sửa file này. Thứ tự mới do hàm pure moveWithinLevel tính, không dùng helper `move` của thư viện.
+ * viện chỉ sửa file này. Thứ tự mới do hàm pure moveItem tính, không dùng helper `move` của thư viện.
  */
 import type { ReactNode } from "react"
 import {

@@ -14,6 +14,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { isApiError } from "@/lib/api/api-error"
+import { toApiErrorLike } from "@/lib/api/to-api-error"
 import { t } from "@/locales"
 
 import { categoryKeys } from "../api/category-keys"
@@ -29,7 +30,6 @@ import { needsHideConfirmation } from "../lib/category-actions"
 import { mapCategoryError } from "../lib/category-errors"
 import { summarizeTree } from "../lib/category-tree"
 import { MAX_TOTAL } from "../lib/limits"
-import { toApiErrorLike } from "../lib/to-api-error"
 import type { AdminCategory, FormMode } from "../lib/types"
 
 const traceIdOf = (error: unknown) => (isApiError(error) ? error.traceId : null)

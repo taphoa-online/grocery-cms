@@ -1,18 +1,12 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { useId, useRef, useState, type FormEvent } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
 
+import { CharCounter, FieldFooter } from "@/components/patterns/char-counter"
+import { DiscardDialog } from "@/components/patterns/discard-dialog"
+import { describedBy, FieldMessage } from "@/components/patterns/field-message"
 import { InlineBanner } from "@/components/patterns/inline-banner"
 import { notify } from "@/components/patterns/notify"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -29,7 +23,8 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { isApiError } from "@/lib/api/api-error"
-import { cn } from "@/lib/utils"
+import { normalizeMultiline, normalizeText, utf16Length } from "@/lib/text"
+import { toApiErrorLike } from "@/lib/api/to-api-error"
 import { t } from "@/locales"
 
 import { categoryKeys } from "../api/category-keys"
@@ -46,15 +41,11 @@ import {
   diffFormValues,
   emptyFormValues,
   isFormDirty,
-  normalizeDescription,
-  normalizeName,
   toFormValues,
-  utf16Length,
   validateCategoryForm,
 } from "../lib/category-form"
 import { DESCRIPTION_MAX, MAX_CHILDREN, NAME_MAX } from "../lib/limits"
 import { findCategory } from "../lib/category-tree"
-import { toApiErrorLike } from "../lib/to-api-error"
 import { HideCategoryDialog } from "./hide-category-dialog"
 import type {
   AdminCategory,
@@ -81,7 +72,8 @@ type Phase = "input" | "conflict" | "loadingLatest" | "gone"
 /** Thứ tự ô trên form (DESIGN.md 2.6) — lỗi đầu tiên theo thứ tự này nhận focus. */
 const FIELD_ORDER: CategoryFormField[] = ["name", "parentId", "description"]
 
-function fieldErrorText(error: FormFieldError): string {
+function fieldErrorText(error?: FormFieldError): string | undefined {
+  if (!error) return undefined
   const texts = t.categories.form.fieldErrors
   switch (error.key) {
     case "tooLong":
@@ -94,45 +86,6 @@ function fieldErrorText(error: FormFieldError): string {
       return texts[error.key]
   }
 }
-
-function FieldMessage({ id, error }: { id: string; error?: FormFieldError }) {
-  if (!error) return null
-  return (
-    <p id={id} className="text-caption text-danger-fg">
-      {fieldErrorText(error)}
-    </p>
-  )
-}
-
-function Counter({
-  id,
-  count,
-  max,
-}: {
-  id: string
-  count: number
-  max: number
-}) {
-  return (
-    <span
-      id={id}
-      aria-label={t.categories.form.counterLabel(count, max)}
-      className={cn(
-        "ml-auto text-caption tabular-nums",
-        count > max ? "text-danger-fg" : "text-ink-2"
-      )}
-    >
-      {t.categories.form.counter(count, max)}
-    </span>
-  )
-}
-
-function FieldFooter({ children }: { children: ReactNode }) {
-  return <div className="flex items-start gap-3">{children}</div>
-}
-
-const describedBy = (...ids: Array<string | false | undefined>) =>
-  ids.filter(Boolean).join(" ") || undefined
 
 const fieldList = (fields: CategoryFormField[]) =>
   fields
@@ -184,9 +137,9 @@ export function CategoryFormSheet({
   const fieldRefs = useRef<Partial<Record<CategoryFormField, HTMLElement>>>({})
 
   const parentField = parentOptions(tree, mode)
-  const nameCount = utf16Length(normalizeName(values.name))
+  const nameCount = utf16Length(normalizeText(values.name))
   const descriptionCount = utf16Length(
-    normalizeDescription(values.description) ?? ""
+    normalizeMultiline(values.description) ?? ""
   )
   const isPending = create.isPending || update.isPending
 
@@ -416,8 +369,11 @@ export function CategoryFormSheet({
             required
           />
           <FieldFooter>
-            <FieldMessage id={`${nameId}-error`} error={errors.name} />
-            <Counter
+            <FieldMessage
+              id={`${nameId}-error`}
+              text={fieldErrorText(errors.name)}
+            />
+            <CharCounter
               id={`${nameId}-counter`}
               count={nameCount}
               max={NAME_MAX}
@@ -463,7 +419,10 @@ export function CategoryFormSheet({
                 </option>
               ))}
           </NativeSelect>
-          <FieldMessage id={`${parentId}-error`} error={errors.parentId} />
+          <FieldMessage
+            id={`${parentId}-error`}
+            text={fieldErrorText(errors.parentId)}
+          />
           <p id={`${parentId}-hint`} className="text-caption text-ink-2">
             {parentField.locked
               ? t.categories.form.parentLocked(parentField.childCount)
@@ -494,7 +453,7 @@ export function CategoryFormSheet({
             <div className="flex flex-col gap-1">
               <FieldMessage
                 id={`${descriptionId}-error`}
-                error={errors.description}
+                text={fieldErrorText(errors.description)}
               />
               <p
                 id={`${descriptionId}-hint`}
@@ -503,7 +462,7 @@ export function CategoryFormSheet({
                 {t.categories.form.descriptionHint}
               </p>
             </div>
-            <Counter
+            <CharCounter
               id={`${descriptionId}-counter`}
               count={descriptionCount}
               max={DESCRIPTION_MAX}
@@ -574,7 +533,7 @@ export function CategoryFormSheet({
 
       {hideAsk !== null && (
         <HideCategoryDialog
-          name={normalizeName(values.name)}
+          name={normalizeText(values.name)}
           visibleChildCount={hideAsk}
           onCancel={() => setHideAsk(null)}
           onConfirm={() => {
@@ -584,22 +543,12 @@ export function CategoryFormSheet({
         />
       )}
 
-      <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
-        <AlertDialogContent>
-          <AlertDialogTitle>{t.categories.form.discard.title}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t.categories.form.discard.description}
-          </AlertDialogDescription>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              {t.categories.form.discard.keep}
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={onClose}>
-              {t.categories.form.discard.confirm}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DiscardDialog
+        open={confirmDiscard}
+        description={t.categories.form.discard.description}
+        onKeep={() => setConfirmDiscard(false)}
+        onDiscard={onClose}
+      />
     </>
   )
 }

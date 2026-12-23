@@ -1,3 +1,5 @@
+import { moveItem } from "@/lib/move-item"
+
 import { MAX_TOTAL } from "./limits"
 import type {
   AdminCategory,
@@ -113,23 +115,6 @@ export function levelIds(
   return root ? (root.children ?? []).map((c) => c.id) : null
 }
 
-/**
- * Thứ tự mới sau khi chuyển phần tử ở `from` tới `to` (dùng chung cho kéo thả, bàn phím, "Chuyển lên/xuống").
- * Chỉ số ngoài phạm vi → `null`. Không sửa mảng đầu vào.
- */
-export function moveWithinLevel(
-  ids: readonly number[],
-  from: number,
-  to: number
-): number[] | null {
-  const inRange = (i: number) => Number.isInteger(i) && i >= 0 && i < ids.length
-  if (!inRange(from) || !inRange(to)) return null
-  const next = [...ids]
-  const [moved] = next.splice(from, 1)
-  next.splice(to, 0, moved)
-  return next
-}
-
 /** `orderedIds` có đúng là một hoán vị của các id trong cấp không. */
 function isPermutation(current: readonly number[], ordered: readonly number[]) {
   if (current.length !== ordered.length) return false
@@ -192,7 +177,7 @@ export function planLevelMove(
 ): LevelMove | null {
   const ids = levelIds(tree, parentId)
   if (!ids || from === to) return null
-  const orderedIds = moveWithinLevel(ids, from, to)
+  const orderedIds = moveItem(ids, from, to)
   if (!orderedIds) return null
   const levelParent =
     parentId === null ? null : (tree.find((r) => r.id === parentId) ?? null)

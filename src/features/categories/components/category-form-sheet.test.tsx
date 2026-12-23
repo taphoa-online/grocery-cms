@@ -113,11 +113,11 @@ describe("Thêm danh mục — US2", () => {
     await openFromHeader(user)
     await user.click(nameInput())
     await user.paste("a".repeat(101))
-    expect(screen.getByText(f.counter(101, 100))).toBeInTheDocument()
+    expect(screen.getByText(t.common.counter(101, 100))).toBeInTheDocument()
 
     await user.click(descriptionInput())
     await user.paste(`\n${"b".repeat(501)}\n`)
-    expect(screen.getByText(f.counter(501, 500))).toBeInTheDocument()
+    expect(screen.getByText(t.common.counter(501, 500))).toBeInTheDocument()
 
     await user.click(saveButton())
     expect(api.posts).toHaveLength(0)

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { ApiError } from "@/lib/api/api-error"
 
-import { toApiErrorLike } from "./to-api-error"
+import { toApiErrorLike } from "@/lib/api/to-api-error"
 
 describe("toApiErrorLike", () => {
   it("ApiError giữ nguyên", () => {
