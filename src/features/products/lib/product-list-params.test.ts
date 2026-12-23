@@ -8,6 +8,7 @@ import {
   normalizeQuery,
   parseListParams,
   parsePositiveInt,
+  readListSearch,
   toApiQuery,
   toSearchParams,
 } from "./product-list-params"
@@ -140,4 +141,19 @@ describe("clampPage", () => {
   ])("trang %i trong %i → %i", (page, total, expected) => {
     expect(clampPage(page, total)).toBe(expected)
   })
+})
+
+describe("readListSearch", () => {
+  it("giữ bộ lọc hợp lệ, bỏ phần lạ", () => {
+    expect(
+      readListSearch({ listSearch: "q=bia&status=hidden&page=2&la=1" })
+    ).toBe("q=bia&status=hidden&page=2")
+  })
+
+  it.each([[null], [undefined], ["q=a"], [{}], [{ listSearch: 5 }]])(
+    "%j → rỗng",
+    (state) => {
+      expect(readListSearch(state)).toBe("")
+    }
+  )
 })

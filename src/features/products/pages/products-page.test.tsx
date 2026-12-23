@@ -139,7 +139,9 @@ describe("Danh sách sản phẩm — US1", () => {
     expect(statusSelect()).toHaveValue("hidden")
 
     await user.click(first)
-    expect(router.state.location.pathname).toBe("/products/21")
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/products/21")
+    )
     expect(router.state.location.state).toEqual({
       listSearch: "q=tiger&category=2&status=hidden&page=2",
     })

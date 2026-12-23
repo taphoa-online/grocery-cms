@@ -83,3 +83,16 @@ export function hasActiveFilters(params: ListParams): boolean {
 export function clampPage(page: number, totalPages: number): number {
   return Math.min(Math.max(page, 1), Math.max(totalPages, 1))
 }
+
+/**
+ * Bộ lọc của danh sách mà link sang trang tạo / sửa mang theo (`state.listSearch`), để "Quay lại danh sách" về đúng
+ * chỗ. `state` nằm trong lịch sử trình duyệt nên đọc như dữ liệu lạ: chỉ giữ tham số hợp lệ.
+ */
+export function readListSearch(state: unknown): string {
+  if (typeof state !== "object" || state === null) return ""
+  const { listSearch } = state as { listSearch?: unknown }
+  if (typeof listSearch !== "string") return ""
+  return toSearchParams(
+    parseListParams(new URLSearchParams(listSearch))
+  ).toString()
+}
