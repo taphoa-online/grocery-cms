@@ -51,3 +51,21 @@ describe("luật chặn import thẳng gói cn", () => {
     ).toContain("no-restricted-imports")
   })
 })
+
+describe("luật chặn import @dnd-kit", () => {
+  const code =
+    'import { isSortable } from "@dnd-kit/react/sortable"\nexport { isSortable }\n'
+
+  it("bắt ở nơi khác", async () => {
+    expect(
+      await rulesHit(code, "src/features/products/components/x.tsx")
+    ).toContain("no-restricted-imports")
+  })
+
+  it.each([
+    "src/features/categories/components/sortable-level.tsx",
+    "src/features/products/components/sortable-images.tsx",
+  ])("cho phép ở %s", async (filePath) => {
+    expect(await rulesHit(code, filePath)).toEqual([])
+  })
+})

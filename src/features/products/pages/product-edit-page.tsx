@@ -7,8 +7,10 @@ import { isApiError } from "@/lib/api/api-error"
 import { t } from "@/locales"
 import { NotFoundPage } from "@/pages/not-found-page"
 
+import { useImageUpload } from "../api/use-image-upload"
 import { useProduct } from "../api/use-product"
 import { useMarkSaved } from "../api/use-product-mutations"
+import { ImageSection } from "../components/image-section"
 import { ProductForm } from "../components/product-form"
 import {
   ProductFormSkeleton,
@@ -38,6 +40,8 @@ function ProductEditor({ id }: { id: number }) {
   const [isGone, setIsGone] = useState(false)
   const [isEditingStock, setIsEditingStock] = useState(false)
   const markSaved = useMarkSaved()
+  const onGone = () => setIsGone(true)
+  const upload = useImageUpload(id, { onGone })
   const title = t.products.form.titleEdit
   const backTo = {
     pathname: paths.products,
@@ -79,14 +83,16 @@ function ProductEditor({ id }: { id: number }) {
         aside={
           <StockCard product={product} onEdit={() => setIsEditingStock(true)} />
         }
-        onGone={() => setIsGone(true)}
+        unfinishedUploads={upload.isUnfinished}
+        onGone={onGone}
       />
+      <ImageSection product={product} upload={upload} onGone={onGone} />
       {isEditingStock && (
         <StockDialog
           product={product}
           onClose={() => setIsEditingStock(false)}
           onSaved={() => markSaved(id)}
-          onGone={() => setIsGone(true)}
+          onGone={onGone}
         />
       )}
     </>

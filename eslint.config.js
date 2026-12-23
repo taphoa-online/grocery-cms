@@ -17,10 +17,14 @@ const CN_IMPORT = {
   name: 'cn',
   message: 'Import cn từ "@/lib/utils" (đã khai báo token của DESIGN.md).',
 }
-// dnd-kit đang ở bản 0.x: gói gọn trong một file để nâng bản chỉ phải sửa một chỗ.
+// dnd-kit đang ở bản 0.x: gói gọn trong hai file để nâng bản chỉ phải sửa ở đó.
+const DND_KIT_FILES = [
+  'src/features/categories/components/sortable-level.tsx',
+  'src/features/products/components/sortable-images.tsx',
+]
 const DND_KIT_IMPORT = {
   group: ['@dnd-kit/*'],
-  message: 'Chỉ src/features/categories/components/sortable-level.tsx được import @dnd-kit.',
+  message: `Chỉ ${DND_KIT_FILES.join(' và ')} được import @dnd-kit.`,
 }
 
 export default defineConfig([
@@ -50,7 +54,7 @@ export default defineConfig([
     rules: { 'no-restricted-imports': ['error', { patterns: [DND_KIT_IMPORT] }] },
   },
   {
-    files: ['src/features/categories/components/sortable-level.tsx'],
+    files: DND_KIT_FILES,
     rules: { 'no-restricted-imports': ['error', { paths: [CN_IMPORT] }] },
   },
   {
