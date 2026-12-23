@@ -349,6 +349,76 @@ Focus nhìn thấy được ở mọi phần tử tương tác; toàn bộ thao 
 vùng bấm ≥ 32×32 (desktop), ≥ 44×44 (màn hình cảm ứng); tương phản chữ ≥ 4.5:1; chuyển động chỉ khi
 phản hồi thao tác và tắt khi `prefers-reduced-motion`. CMS v1 chỉ làm giao diện sáng.
 
+### 2.11 Đăng nhập và tài khoản
+
+Không thêm token mới. Mọi màn hình dưới đây dùng lại nút, ô nhập, banner, toast, mã tra cứu ở 2.3 và 2.7.
+
+**Trang đăng nhập** (`/login`, ngoài khung trang — không thanh bên):
+
+```
+            ┌────────────────────────────────────┐
+            │ Tạp hoá CMS                        │  ← caption, ink-2
+            │ Đăng nhập                          │  ← page-title
+            │                                    │
+            │ [banner info/success/danger/warn]  │  ← chỉ khi có
+            │ Email                              │
+            │ [                              ]   │
+            │ Mật khẩu                           │
+            │ [                         ] [👁]   │  ← nút hiện/ẩn trong ô
+            │                                    │
+            │ [          Đăng nhập          ]    │  ← primary, rộng hết form
+            └────────────────────────────────────┘
+       nền surface-2 toàn trang; thẻ trắng rộng 400px, bo 12px, hairline, không bóng,
+       đệm 32px, căn giữa ngang, cách đỉnh 15vh; dưới 480px thẻ tràn hết chiều ngang
+```
+
+- Focus vào ô Email khi mở trang. Enter gửi form. Không có "Quên mật khẩu", "Ghi nhớ đăng nhập", đăng ký.
+- Banner trên form: hết phiên → info "Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục."; vừa đăng
+  xuất → success "Đã đăng xuất."; sai thông tin → danger; tạm khoá → warning có giờ thử lại "Thử lại lúc
+  15:30" (giờ Việt Nam, **không đếm ngược**), nút "Đăng nhập" khoá tới giờ đó rồi tự mở.
+- Đang gửi: nút spinner + "Đang đăng nhập…", khoá các ô.
+- Sai thông tin: xoá ô Mật khẩu và đưa focus vào đó; email giữ nguyên.
+
+**Ô mật khẩu có nút hiện/ẩn**: ô nhập 2.3 thêm nút icon ghost 24px ở mép phải bên trong ô (`hit-area-24`),
+icon `Eye`/`EyeOff` màu `ink-2`, nhãn "Hiện mật khẩu"/"Ẩn mật khẩu", `aria-pressed`. Mặc định che; gửi xong
+quay về che. Nút là `type="button"`, không gửi form.
+
+**Màn hình chờ khi khôi phục đăng nhập** (mọi đường dẫn, kể cả `/login`): nền trắng, giữa trang tên app
+(`section-title`, `ink-2`) + spinner 16px, `role="status"` nhãn "Đang kiểm tra đăng nhập". Không khung trang,
+không skeleton. Hiện tối đa vài trăm mili-giây ở mạng bình thường.
+
+**Không kết nối được lúc mở CMS**: nền `surface-2`, thẻ trắng 400px như trang đăng nhập, bên trong khối
+danger nhạt (giống "Không tải được cây" ở 2.9): "Chưa kết nối được tới máy chủ." + "Kiểm tra mạng rồi thử
+lại." + nút secondary "Thử lại" + mã tra cứu nếu có. Không đưa về trang đăng nhập.
+
+**Khu vực tài khoản** (cuối thanh bên, tách bằng hairline trên):
+
+```
+│──────────────│
+│ (●) Nguyễn A │  ← nút ghost cao 44px: icon UserRound + tên (body-strong), cắt "…", title đầy đủ
+└──────────────┘
+   menu mở lên trên: email (caption, ink-2) · ─── · Đổi mật khẩu · Đăng xuất
+```
+
+- Tên rỗng → hiện email. Dưới 1024px (thanh bên thu thành icon) chỉ còn icon, `aria-label` là tên.
+- "Đăng xuất" không hỏi xác nhận; đang gửi khoá mục. Xong → trang đăng nhập với banner "Đã đăng xuất."
+- Dropdown dùng `DropdownMenu` có sẵn (không modal).
+
+**Trang đổi mật khẩu** (`/account/password`, trong khung trang): `PageHeader` "Đổi mật khẩu" + dòng phụ "Đổi
+xong, các thiết bị khác đang đăng nhập sẽ bị đăng xuất."; form một cột rộng tối đa 400px căn trái: "Mật khẩu
+hiện tại", "Mật khẩu mới" (gợi ý "Từ 8 đến 128 ký tự."), "Nhập lại mật khẩu mới" — mỗi ô có nút hiện/ẩn. Nút
+primary "Đổi mật khẩu" (đang gửi: "Đang đổi…"). Thành công → toast success "Đã đổi mật khẩu. Các thiết bị
+khác đã bị đăng xuất.", xoá ba ô. Lỗi theo trường dưới đúng ô (2.7); tạm khoá → banner warning có giờ như
+trang đăng nhập.
+
+**Lỗi dùng chung ở mọi màn hình** (bổ sung 2.7):
+
+| `code` | Hiển thị | Câu |
+|---|---|---|
+| `AUTH_FORBIDDEN` (403) | Thao tác: toast danger + mã tra cứu, không "Thử lại". Tải dữ liệu: banner/khối danger + mã tra cứu | "Tài khoản này không có quyền thực hiện thao tác." |
+| Hết phiên giữa chừng | Không toast; chuyển sang trang đăng nhập với banner hết phiên; dữ liệu form chưa lưu bị bỏ, không hỏi | — |
+| Mạng / 5xx / không phải problem+json | Giữ nguyên câu đã duyệt của từng màn hình (2.7, 2.9) | — |
+
 ---
 
 ## Phần 3 — Ánh xạ sang biến CSS của shadcn (`src/index.css`)
@@ -424,3 +494,20 @@ hoặc dùng chung qua gói sau này.
 | 12 | "Lưu và thêm tiếp" | Không ở v1. |
 | 13 | Nhớ trạng thái thu gọn/mở | Không ở v1; mặc định mở tất cả. |
 | 14 | Thứ tự bị ghi đè khi hai người cùng sắp | Chấp nhận "lượt sau thắng" ở v1; tải lại cây sau mỗi lần lưu thứ tự. |
+
+### Đăng nhập (2026-12-23, mục 2.11)
+
+| # | Câu hỏi | Quyết định v1 |
+|---|---|---|
+| 15 | Hết phiên khi đang nhập dở form | Chuyển ngay sang trang đăng nhập, dữ liệu chưa lưu bị bỏ, không hỏi. |
+| 16 | "30 phút không thao tác" | Theo tương tác thật (gõ phím, bấm, chạm): còn tương tác thì CMS tự gia hạn; di chuột, cuộn không tính. |
+| 17 | Đăng xuất ở một tab | Mọi tab CMS khác về trang đăng nhập ngay. |
+| 18 | Ô nhập lại mật khẩu mới | Có. |
+| 19 | Nút hiện/ẩn mật khẩu | Có, ở mọi ô mật khẩu. |
+| 20 | Đổi mật khẩu | Trang riêng `/account/password`, mở từ khu vực tài khoản. |
+| 21 | Banner tạm khoá | Giờ thử lại cố định ("Thử lại lúc 15:30"), không đếm ngược. |
+| 22 | Đăng nhập lại sau hết phiên | Về trang đang ở trước đó (đường dẫn nội bộ hợp lệ), không có thì Tổng quan. |
+| 23 | Tên tài khoản | Lấy từ "tài khoản của tôi" của máy chủ; tạm dùng thông tin trong phản hồi đăng nhập để hiện ngay. |
+| 24 | Sau khi chủ động đăng xuất | Không ghi nhớ trang; đăng nhập tiếp vào Tổng quan. |
+| 25 | Đang khôi phục đăng nhập | Mọi trang, kể cả trang đăng nhập, chỉ hiện màn hình chờ. |
+| 26 | Lỗi dùng chung | Không đủ quyền: câu chung theo `code` ở mọi màn hình. Mạng/5xx giữ câu đã duyệt của từng màn hình. |
