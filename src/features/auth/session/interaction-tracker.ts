@@ -11,8 +11,12 @@ export function createInteractionTracker(
 ) {
   let last: number | null = null
   let listening = false
+  const waiting = new Set<() => void>()
   const onInteraction = () => {
     last = clock()
+    const listeners = [...waiting]
+    waiting.clear()
+    listeners.forEach((listener) => listener())
   }
   const options: AddEventListenerOptions = { capture: true, passive: true }
 
@@ -30,6 +34,13 @@ export function createInteractionTracker(
         target.removeEventListener(type, onInteraction, options)
     },
     lastInteractionAt: (): number | null => last,
+    /** Gọi `listener` đúng một lần ở lần tương tác kế tiếp. Trả hàm huỷ. */
+    onNextInteraction(listener: () => void): () => void {
+      waiting.add(listener)
+      return () => {
+        waiting.delete(listener)
+      }
+    },
     /** Ghi tương tác ngay (vd. vừa đăng nhập xong). */
     markInteraction: onInteraction,
   }

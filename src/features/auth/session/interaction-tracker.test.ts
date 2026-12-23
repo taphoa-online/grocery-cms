@@ -63,6 +63,33 @@ describe("createInteractionTracker", () => {
     expect(tracker.lastInteractionAt()).toBe(1_000)
   })
 
+  it("onNextInteraction → gọi đúng một lần ở tương tác kế tiếp, sau khi đã ghi giờ", () => {
+    const { target, tracker, setNow } = setup()
+    tracker.start()
+    const seen: Array<number | null> = []
+    tracker.onNextInteraction(() => seen.push(tracker.lastInteractionAt()))
+    setNow(5_000)
+
+    target.dispatchEvent(new Event("pointermove"))
+    expect(seen).toEqual([])
+    target.dispatchEvent(new Event("keydown"))
+    target.dispatchEvent(new Event("keydown"))
+
+    expect(seen).toEqual([5_000])
+  })
+
+  it("onNextInteraction huỷ trước → không gọi", () => {
+    const { target, tracker } = setup()
+    tracker.start()
+    let called = 0
+    const cancel = tracker.onNextInteraction(() => called++)
+
+    cancel()
+    target.dispatchEvent(new Event("keydown"))
+
+    expect(called).toBe(0)
+  })
+
   it("markInteraction() ghi giờ hiện tại (đăng nhập xong coi là có tương tác)", () => {
     const { tracker, setNow } = setup()
     setNow(7_000)

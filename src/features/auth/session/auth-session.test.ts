@@ -123,6 +123,7 @@ function harness(
   let now = 0
   const timers: Timer[] = []
   const sleeps: number[] = []
+  const waiting = new Set<() => void>()
   const onSessionEnded = vi.fn()
   const authApi = {
     refresh: vi.fn(options.refresh ?? (async () => tokenBody("t-new"))),
@@ -146,7 +147,13 @@ function harness(
       const i = timers.indexOf(handle as Timer)
       if (i >= 0) timers.splice(i, 1)
     },
-    tracker: { lastInteractionAt: options.lastInteractionAt ?? (() => null) },
+    tracker: {
+      lastInteractionAt: options.lastInteractionAt ?? (() => null),
+      onNextInteraction: (listener) => {
+        waiting.add(listener)
+        return () => waiting.delete(listener)
+      },
+    },
   })
   return {
     store,
@@ -154,6 +161,14 @@ function harness(
     onSessionEnded,
     timers,
     sleeps,
+    waiting,
+    /** Người dùng gõ phím / bấm: báo cho nơi đang chờ tương tác (mỗi nơi một lần). */
+    async interact() {
+      const listeners = [...waiting]
+      waiting.clear()
+      listeners.forEach((listener) => listener())
+      await new Promise((r) => setTimeout(r, 0))
+    },
     setNow: (value: number) => {
       now = value
     },
@@ -402,7 +417,7 @@ describe("createAuthSession — gia hạn chủ động", () => {
     expect(h.timers.map((t) => t.at)).toEqual([240_000 + 240_000])
   })
 
-  it("không tương tác → không gia hạn, không hẹn tiếp", async () => {
+  it("không tương tác → không gia hạn, không hẹn giờ; chỉ chờ lần tương tác kế tiếp", async () => {
     const h = harness()
     await h.store.restore()
 
@@ -410,6 +425,74 @@ describe("createAuthSession — gia hạn chủ động", () => {
 
     expect(h.authApi.refresh).toHaveBeenCalledTimes(1)
     expect(h.timers).toEqual([])
+    expect(h.waiting.size).toBe(1)
+  })
+
+  it("nghỉ qua giờ kiểm rồi gõ lại → gia hạn ngay một lần, hẹn tiếp (SC-010)", async () => {
+    const h = harness()
+    await h.store.restore()
+    await h.fireNextTimer()
+
+    h.setNow(600_000)
+    await h.interact()
+    await h.interact()
+
+    expect(h.authApi.refresh).toHaveBeenCalledTimes(2)
+    expect(h.timers.map((t) => t.at)).toEqual([600_000 + 240_000])
+    expect(h.waiting.size).toBe(0)
+  })
+
+  it("gõ lại khi phiên đã hết ở máy chủ → signed-out ngay, không đợi tới lúc lưu", async () => {
+    let calls = 0
+    const h = harness({
+      refresh: async () => {
+        if (++calls === 1) return tokenBody("t-1")
+        throw apiError(401, "AUTH_SESSION_EXPIRED")
+      },
+    })
+    await h.store.restore()
+    await h.fireNextTimer()
+
+    await h.interact()
+
+    expect(h.store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "session-expired",
+    })
+  })
+
+  it("gia hạn chủ động lỗi mạng → vẫn đăng nhập, thử lại sau 30 giây", async () => {
+    let calls = 0
+    let now = 0
+    const h = harness({
+      lastInteractionAt: () => now,
+      refresh: async () => {
+        if (++calls === 2) throw apiError(0, "NETWORK_ERROR")
+        return tokenBody(`t-${calls}`)
+      },
+    })
+    await h.store.restore()
+
+    now = 240_000
+    await h.fireNextTimer()
+    expect(h.store.getSnapshot().status).toBe("signed-in")
+    expect(h.timers.map((t) => t.at)).toEqual([240_000 + 30_000])
+
+    now = 270_000
+    await h.fireNextTimer()
+    expect(h.store.getAccessToken()).toBe("t-3")
+    expect(h.timers.map((t) => t.at)).toEqual([270_000 + 240_000])
+  })
+
+  it("có thẻ mới từ đường 401 khi đang chờ tương tác → thôi chờ", async () => {
+    const h = harness()
+    await h.store.restore()
+    await h.fireNextTimer()
+
+    await h.store.recover()
+
+    expect(h.waiting.size).toBe(0)
+    expect(h.timers).toHaveLength(1)
   })
 
   it("12 chu kỳ thẻ liên tiếp có tương tác → 0 lần signed-out (SC-003)", async () => {
@@ -435,6 +518,49 @@ describe("createAuthSession — gia hạn chủ động", () => {
 
     h.store.endLocally("logged-out")
 
+    expect(h.timers).toEqual([])
+  })
+
+  it("kết thúc phiên khi đang chờ tương tác → thôi chờ", async () => {
+    const h = harness()
+    await h.store.restore()
+    await h.fireNextTimer()
+
+    h.store.endLocally("logged-out")
+
+    expect(h.waiting.size).toBe(0)
+  })
+
+  it("bấm Đăng xuất lúc đang gia hạn → chờ gia hạn xong rồi mới gọi /logout, lý do logged-out", async () => {
+    const order: string[] = []
+    let release = () => {}
+    let calls = 0
+    const h = harness({
+      refresh: async () => {
+        if (++calls === 1) return tokenBody("t-1")
+        await new Promise<void>((resolve) => {
+          release = resolve
+        })
+        order.push("refresh")
+        return tokenBody("t-2")
+      },
+    })
+    vi.mocked(h.authApi.logout).mockImplementation(async () => {
+      order.push("logout")
+    })
+    await h.store.restore()
+    await h.fireNextTimer()
+    await h.interact()
+
+    const done = h.store.logout()
+    release()
+    await done
+
+    expect(order).toEqual(["refresh", "logout"])
+    expect(h.store.getSnapshot()).toEqual({
+      status: "signed-out",
+      reason: "logged-out",
+    })
     expect(h.timers).toEqual([])
   })
 })
