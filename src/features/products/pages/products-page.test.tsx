@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
@@ -91,6 +91,24 @@ describe("Danh sách sản phẩm — US1", () => {
     await user.type(searchBox(), "SP000002{Enter}")
     expect(router.state.location.search).toBe("?q=SP000002")
     await waitFor(() => expect(dataRows()).toHaveLength(1))
+  })
+
+  it("chọn trạng thái ngay sau khi gửi từ khoá, trang chưa kịp vẽ lại → giữ cả hai", async () => {
+    const { state } = fakeProductServer(many(3), {
+      categories: sampleCategories(),
+    })
+    const { router } = renderProducts("/products")
+    await waitFor(() => expect(dataRows()).toHaveLength(3))
+    fireEvent.change(searchBox(), { target: { value: "coca" } })
+    // Cùng một act: React chưa vẽ lại giữa hai thao tác.
+    act(() => {
+      fireEvent.submit(screen.getByRole("search"))
+      fireEvent.change(statusSelect(), { target: { value: "hidden" } })
+    })
+    await waitFor(() =>
+      expect(router.state.location.search).toBe("?q=coca&status=hidden")
+    )
+    expect(state.lists.length).toBeGreaterThan(1)
   })
 
   it("3 + 5. lọc danh mục gốc gồm cả con, lọc trạng thái; mở lại đường dẫn vẫn đúng", async () => {
