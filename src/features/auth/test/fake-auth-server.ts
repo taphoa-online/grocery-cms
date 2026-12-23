@@ -36,8 +36,9 @@ export function fakeAuthServer(options: FakeAuthOptions = {}) {
     account: options.account ?? makeAccount(),
     password: options.password ?? "matkhau-dung",
     hasSession: options.signedIn ?? false,
-    validToken: null as string | null,
-    seq: 0,
+    // Đang có phiên từ đầu: thẻ "token-1" (= makeSession()) còn hiệu lực.
+    validToken: options.signedIn ? "token-1" : (null as string | null),
+    seq: options.signedIn ? 1 : 0,
     logins: [] as Body[],
     refreshes: 0,
     logouts: 0,
