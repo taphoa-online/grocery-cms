@@ -37,6 +37,12 @@ export const vi = {
     counter: (count: number, max: number) => `${count}/${max}`,
     counterLabel: (count: number, max: number) =>
       `Đã nhập ${count} trên tối đa ${max} ký tự`,
+    pagination: {
+      label: "Phân trang",
+      previous: "Trước",
+      next: "Sau",
+      page: (page: number) => `Trang ${page}`,
+    },
     /** Rời màn hình khi còn dữ liệu chưa lưu. */
     discard: DISCARD,
   },
@@ -46,6 +52,7 @@ export const vi = {
     skipToContent: "Bỏ qua tới nội dung",
     dashboard: "Tổng quan",
     categories: "Danh mục",
+    products: "Sản phẩm",
     account: (name: string) => `Tài khoản ${name}`,
     accountMenu: "Tài khoản",
   },
@@ -312,6 +319,60 @@ export const vi = {
   },
 
   products: {
+    title: "Sản phẩm",
+    summary: (total: string) => `${total} sản phẩm`,
+    summaryFiltered: (total: string) => `${total} sản phẩm khớp bộ lọc`,
+    range: (from: string, to: string, total: string) =>
+      `${from}–${to} trong ${total}`,
+    add: "Thêm sản phẩm",
+    tableLabel: "Danh sách sản phẩm",
+    emptyTitle: "Chưa có sản phẩm nào",
+    emptyDescription: "Thêm sản phẩm đầu tiên để khách bắt đầu mua hàng.",
+    noMatchTitle: "Không tìm thấy sản phẩm nào",
+    noMatchDescription: "Thử từ khoá khác hoặc bỏ bớt bộ lọc.",
+    refreshFailed:
+      "Chưa tải lại được danh sách sản phẩm. Đang hiển thị dữ liệu cũ.",
+    pricePerUnit: (price: string, unit: string) => `${price} / ${unit}`,
+    outOfStock: "Hết hàng",
+    visibility: {
+      visible: "Đang hiển thị",
+      hidden: "Đang ẩn",
+      "hidden-by-category": "Ẩn theo danh mục",
+    },
+    hiddenByCategoryHint: (name: string) =>
+      `Khách không thấy vì danh mục ${name} đang ẩn`,
+    /** Lựa chọn danh mục: con thụt vào dưới gốc. */
+    categoryOption: (name: string, depth: 0 | 1, hidden: boolean) =>
+      `${depth === 1 ? "\u00A0\u00A0\u00A0\u00A0" : ""}${name}${hidden ? " (đang ẩn)" : ""}`,
+    columns: {
+      image: "Ảnh",
+      name: "Tên",
+      category: "Danh mục",
+      price: "Giá",
+      stock: "Tồn",
+      visibility: "Hiển thị",
+      updatedAt: "Cập nhật",
+      actions: "Thao tác",
+    },
+    filters: {
+      search: "Tìm theo tên, SKU, mã vạch",
+      category: "Lọc theo danh mục",
+      allCategories: "Mọi danh mục",
+      categoryUnknown: "Danh mục đã chọn",
+      categoryGone: "Danh mục không còn",
+      categoryMissing:
+        "Danh mục đang lọc không còn nữa. Chọn danh mục khác hoặc xoá bộ lọc.",
+      categoriesFailed:
+        "Chưa tải được danh mục nên chưa lọc theo danh mục được.",
+      status: "Lọc theo trạng thái",
+      statuses: {
+        all: "Bật và tắt hiển thị",
+        visible: "Đang bật hiển thị",
+        hidden: "Đang tắt hiển thị",
+      },
+      clear: "Xoá bộ lọc",
+    },
+
     /** Câu lỗi theo khoá của mapProductError. */
     errors: {
       validationFailed:
