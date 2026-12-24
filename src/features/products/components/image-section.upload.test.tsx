@@ -291,9 +291,8 @@ describe("Thêm ảnh — US5", () => {
     expect(state.uploads).toHaveLength(1)
   })
 
-  it("11. luôn nhắc về vị trí chụp trong ảnh; chọn lại đúng tệp vừa bỏ vẫn nhận", async () => {
+  it("11. chọn lại đúng tệp vừa bỏ vẫn nhận", async () => {
     const { choose, state } = await open()
-    expect(screen.getByText(texts.locationHint)).toBeInTheDocument()
     const same = file("a.jpg")
     await choose(same)
     await waitFor(() => expect(grid()).toHaveLength(1))

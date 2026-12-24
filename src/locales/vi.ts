@@ -421,8 +421,6 @@ export const vi = {
       gridLabel: "Ảnh của sản phẩm",
       add: "Thêm ảnh",
       rules: "JPEG, PNG hoặc WebP, tối đa 5MB mỗi ảnh.",
-      locationHint:
-        "Ảnh chụp điện thoại có thể kèm vị trí chụp; người xem ảnh có thể đọc được.",
       empty: "Chưa có ảnh nào.",
       full: (max: number) => `Đã đủ ${max} ảnh. Gỡ bớt để thêm ảnh khác.`,
       cover: "Ảnh đại diện",

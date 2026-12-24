@@ -211,7 +211,6 @@ export function ImageSection({
       />
       <div className="mb-4 text-caption text-ink-2">
         <p>{texts.rules}</p>
-        <p>{texts.locationHint}</p>
         {isFull && (
           <p id={noteId} className="mt-1 text-ink">
             {texts.full(IMAGE_MAX_COUNT)}
