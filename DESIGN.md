@@ -189,7 +189,7 @@ Thang chữ CMS (base 14px vì bảng dày): `page-title` 24/32 · `section-titl
  sidebar 240px     nội dung căn trái, rộng tối đa 1200px, đệm 32px
 ```
 
-- Mục thanh bên: Tổng quan, Danh mục (icon `FolderTree`), Sản phẩm (icon `Package`).
+- Mục thanh bên: Tổng quan, Danh mục (icon `FolderTree`), Sản phẩm (icon `Package`), Đơn hàng (icon `ShoppingBag`, kèm số đơn chờ xác nhận).
 - Thanh bên trắng, mục đang chọn nền `brand-50` + chữ `brand-800` + vạch trái 3px `brand-600`.
 - Tiêu đề trang căn trái; nút chính đặt phải cùng hàng, màn hình hẹp không đủ chỗ thì xuống hàng dưới. Dòng tóm tắt dưới tiêu đề nói số lượng so với giới hạn (500).
 - Mọi nội dung căn trái. Cột số/thời gian căn phải.
@@ -497,6 +497,53 @@ khách." · "Huỷ" (focus) + "Xoá sản phẩm".
 ngừng bán…". Câu: "Sản phẩm đã có trong đơn hàng nên không xoá được. Muốn ngừng bán, chọn Ẩn với khách."; sản phẩm đang ẩn thì câu sau
 là "Sản phẩm đang ẩn, khách không thấy."
 
+### 2.13 Đơn hàng
+
+Không thêm màu, cỡ chữ hay bo góc mới. Phần không nhắc tới thì theo 2.3–2.10 và 2.12.
+
+#### Danh sách (`/orders`)
+
+```
+Đơn hàng
+128 đơn hàng
+[🔍 Tìm mã đơn, số điện thoại, tên] [ Mọi đơn ▾ ] [Từ ngày] [Đến ngày]  Xoá bộ lọc
+ Mã đơn       Khách            Tổng tiền   Thanh toán          Trạng thái        Đặt lúc
+ DH7K2M9QXW   Nguyễn Văn A     260.000đ    Chuyển khoản        ● Chờ xác nhận    09:30
+              0901234567                   Chưa nhận tiền
+```
+
+- Bộ lọc: Mọi đơn / Chờ xác nhận / Đã xác nhận / Đang giao / Hoàn thành / Đã huỷ / Cần hoàn tiền. Từ khoá có thể là số điện thoại khách nên
+  **không** ghi lên đường dẫn, chỉ giữ trong lịch sử của tab.
+- Không có menu `⋯`: danh sách không cho biết thao tác nào làm được, phải mở chi tiết.
+- Đơn chuyển khoản đang chờ: "Hạn 15:00 26/12/2026"; quá hạn: "Quá hạn, sắp tự huỷ".
+- Dưới 1280px ẩn cột đặt lúc; dưới 768px thành thẻ một cột.
+
+| Trạng thái đơn | Màu | Thanh toán | Chữ |
+|---|---|---|---|
+| Chờ xác nhận | warning | chưa trả | COD "Thu khi giao", chuyển khoản "Chưa nhận tiền" |
+| Đã xác nhận, Đang giao | info | đã trả | "Đã nhận tiền" |
+| Hoàn thành | success | đơn huỷ, chưa trả | "Không thu tiền" |
+| Đã huỷ | neutral | đã trả lại | "Đã hoàn tiền" |
+| Cần hoàn tiền (badge thêm) | danger | | |
+
+#### Chi tiết (`/orders/:orderId`)
+
+- Hai cột từ 1024px (cột phải 320px): trái là món, tiền, lịch sử; phải là người nhận, thanh toán. Tên và giá là của lúc đặt.
+- Nút hiện theo `allowedActions`; "Huỷ đơn" là nút viền, thao tác còn lại là nút chính. Mọi thao tác đều hỏi xác nhận vì không quay lại được.
+- Trong hộp, nút bỏ qua ghi **"Đóng"**, không ghi "Huỷ", để không nhầm với "Huỷ đơn".
+- Cần hoàn tiền: banner warning "Đơn đã huỷ nhưng cửa hàng đang giữ 260.000đ của khách. Chuyển trả rồi ghi nhận."
+
+| Tình huống khi thao tác | Hiển thị |
+|---|---|
+| Đơn vừa bị đổi (409) | Không tự gửi lại, đọc lại đơn. Đã đúng ý → toast success. Còn làm được → hộp giữ mở, giữ chữ đã gõ, banner info. Không còn làm được → đóng hộp, toast info kèm trạng thái mới |
+| Mất kết nối, quá giờ, 5xx | Có thể đã ghi xong nên đọc lại đơn như trên. Còn làm được → banner danger "Chưa thực hiện được". Đọc lại cũng lỗi → "Chưa rõ kết quả" + "Kiểm tra lại", khoá nút chính |
+| Không còn đơn | "Không tìm thấy đơn hàng" + quay lại danh sách |
+
+#### Số đơn chờ ở thanh bên
+
+Pill warning cuối mục "Đơn hàng" (dưới 1024px nằm góc icon), tối đa "99+", bằng 0 thì ẩn. Tải lại mỗi 60 giây, **chỉ khi** có thao tác trong 5 phút gần
+nhất và tab đang hiện, để không giữ phiên đăng nhập sống mãi (quyết định 16). Lỗi thì giữ số cũ, không báo.
+
 ---
 
 ## Phần 3 — Ánh xạ sang biến CSS của shadcn (`src/index.css`)
@@ -600,3 +647,11 @@ hoặc dùng chung qua gói sau này.
 | 30 | Gỡ ảnh | Hỏi xác nhận vì không lấy lại được. |
 | 31 | Vị trí chụp trong ảnh | CMS chỉ nhắc; máy chủ xoá khi nhận ảnh (việc của backend, trước khi chạy thật). |
 | 32 | Cảnh báo sắp hết hàng | Không ở v1; chỉ có "Hết hàng" khi tồn bằng 0. |
+
+### Đơn hàng (2026-12-25, mục 2.13)
+
+| # | Câu hỏi | Quyết định v1 |
+|---|---|---|
+| 33 | Hỏi xác nhận | Ở mọi thao tác trên đơn, vì không có bước quay lại. |
+| 34 | Tự tải lại số đơn chờ | Ngừng khi không thao tác 5 phút; phiên 30 phút giữ nguyên. Báo đơn mới khi vắng máy là việc của backend. |
+| 35 | Từ khoá tìm đơn | Không ghi lên đường dẫn vì có thể là số điện thoại khách. |
