@@ -4,6 +4,7 @@ import { useLocation, useParams } from "react-router"
 import { paths } from "@/app/paths"
 import { useCategoryTree } from "@/features/categories/api/use-category-tree"
 import { isApiError } from "@/lib/api/api-error"
+import { parsePositiveInt } from "@/lib/list-params"
 import { t } from "@/locales"
 import { NotFoundPage } from "@/pages/not-found-page"
 
@@ -21,7 +22,7 @@ import { StockCard } from "../components/stock-card"
 import { StockDialog } from "../components/stock-dialog"
 import { categoryOptions } from "../lib/product-display"
 import { PRODUCT_ERROR_CODES } from "../lib/product-errors"
-import { parsePositiveInt, readListSearch } from "../lib/product-list-params"
+import { readListSearch } from "../lib/product-list-params"
 
 /** Trang /products/:productId. */
 export function ProductEditPage() {

@@ -15,11 +15,6 @@ export const PRICE_MAX = 1_000_000_000
 export const STOCK_MIN = 0
 export const STOCK_MAX = 1_000_000
 
-/** Danh sách: cỡ trang cố định, từ khoá và số trang tối đa backend nhận. */
-export const PAGE_SIZE = 20
-export const PAGE_MAX = 100_000
-export const QUERY_MAX = 100
-
 export const IMAGE_MAX_COUNT = 8
 /** 5MB như backend (Spring: 1MB = 1024 × 1024 byte). */
 export const IMAGE_MAX_BYTES = 5_242_880

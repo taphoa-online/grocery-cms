@@ -5,7 +5,6 @@ import { makeRoot } from "@/features/categories/test/category-fixtures"
 import {
   buildCategoryIndex,
   categoryOptions,
-  pageRange,
   productVisibility,
 } from "./product-display"
 
@@ -63,15 +62,5 @@ describe("categoryOptions", () => {
       { id: 22, name: "Muối", depth: 1, hidden: true },
     ])
     expect(categoryOptions([])).toEqual([])
-  })
-})
-
-describe("pageRange", () => {
-  it.each([
-    [1, 20, 20, { from: 1, to: 20 }],
-    [3, 20, 17, { from: 41, to: 57 }],
-    [1, 20, 0, { from: 0, to: 0 }],
-  ])("trang %i cỡ %i có %i dòng", (page, size, count, expected) => {
-    expect(pageRange(page, size, count)).toEqual(expected)
   })
 })

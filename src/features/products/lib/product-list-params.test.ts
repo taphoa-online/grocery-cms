@@ -2,12 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   changeFilters,
-  clampPage,
   DEFAULT_LIST_PARAMS,
   hasActiveFilters,
-  normalizeQuery,
   parseListParams,
-  parsePositiveInt,
   readListSearch,
   toApiQuery,
   toSearchParams,
@@ -19,35 +16,6 @@ const params = (p: Partial<ListParams> = {}): ListParams => ({
   ...p,
 })
 const parse = (search: string) => parseListParams(new URLSearchParams(search))
-
-describe("parsePositiveInt", () => {
-  it.each([
-    ["1", 1],
-    ["42", 42],
-    ["0", null],
-    ["-1", null],
-    ["1.5", null],
-    ["1e3", null],
-    ["01", null],
-    [" 1", null],
-    ["abc", null],
-    ["99999999999999999999", null],
-    ["", null],
-    [null, null],
-    [undefined, null],
-  ])("%j → %j", (raw, expected) => {
-    expect(parsePositiveInt(raw)).toBe(expected)
-  })
-})
-
-describe("normalizeQuery", () => {
-  it("gộp khoảng trắng, cắt còn 100 ký tự", () => {
-    expect(normalizeQuery("  nuoc   mam ")).toBe("nuoc mam")
-    expect(normalizeQuery("a".repeat(101))).toHaveLength(100)
-    expect(normalizeQuery(`${"a".repeat(99)} b`)).toBe("a".repeat(99))
-    expect(normalizeQuery(null)).toBe("")
-  })
-})
 
 describe("parseListParams", () => {
   it("trống → mặc định; đủ → đọc hết", () => {
@@ -129,17 +97,6 @@ describe("hasActiveFilters", () => {
     [{ status: "visible" as const }, true],
   ])("%j → %s", (p, expected) => {
     expect(hasActiveFilters(params(p))).toBe(expected)
-  })
-})
-
-describe("clampPage", () => {
-  it.each([
-    [2, 3, 2],
-    [9, 3, 3],
-    [1, 0, 1],
-    [0, 3, 1],
-  ])("trang %i trong %i → %i", (page, total, expected) => {
-    expect(clampPage(page, total)).toBe(expected)
   })
 })
 

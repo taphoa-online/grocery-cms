@@ -53,14 +53,3 @@ export function categoryOptions(tree: CategoryTree): CategoryOption[] {
     })),
   ])
 }
-
-/** "1–20 trong 57": vị trí dòng đầu, dòng cuối của trang. */
-export function pageRange(
-  page: number,
-  size: number,
-  itemCount: number
-): { from: number; to: number } {
-  if (itemCount <= 0) return { from: 0, to: 0 }
-  const from = (page - 1) * size + 1
-  return { from, to: from + itemCount - 1 }
-}
