@@ -4,6 +4,7 @@ import { paths } from "@/app/paths"
 import { AppShell } from "@/components/layout/app-shell"
 import { AccountMenu } from "@/features/auth/components/account-menu"
 import { RequireAuth } from "@/features/auth/components/require-auth"
+import { PendingOrderBadge } from "@/features/orders/components/pending-order-badge"
 import { DashboardPage } from "@/pages/dashboard-page"
 import { ErrorPage } from "@/pages/error-page"
 import { NotFoundPage } from "@/pages/not-found-page"
@@ -31,7 +32,12 @@ export const routes: RouteObject[] = [
     children: [
       {
         path: paths.dashboard,
-        element: <AppShell sidebarFooter={<AccountMenu />} />,
+        element: (
+          <AppShell
+            sidebarFooter={<AccountMenu />}
+            navBadges={{ [paths.orders]: <PendingOrderBadge /> }}
+          />
+        ),
         ErrorBoundary: ErrorPage,
         children: [
           {
