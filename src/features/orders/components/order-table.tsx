@@ -27,6 +27,8 @@ import { OrderBadges } from "./order-badges"
 const ROW_NARROW =
   "max-md:flex max-md:h-auto max-md:flex-col max-md:gap-1 max-md:py-3"
 const WIDE_ONLY = "max-xl:hidden"
+/** 768–1023px không đủ chỗ cho cột thanh toán: tình trạng trả tiền xuống dưới tổng tiền. */
+const NO_ROOM = "md:max-lg:hidden"
 
 function OrderRow({
   order,
@@ -38,6 +40,12 @@ function OrderRow({
   linkState: unknown
 }) {
   const due = paymentDueView({ ...order, dueAt: order.paymentDueAt }, now)
+  const paymentText =
+    due?.label ?? paymentStatusLabel(order.paymentStatus, order.paymentMethod)
+  const paymentClass = cn(
+    "text-caption",
+    due?.overdue ? "text-warning-fg" : "text-ink-2"
+  )
   return (
     <TableRow className={cn("h-14", ROW_NARROW)}>
       <TableCell>
@@ -63,18 +71,13 @@ function OrderRow({
       </TableCell>
       <TableCell className="tabular-nums md:text-right">
         {formatVnd(order.grandTotal)}
-      </TableCell>
-      <TableCell className="md:whitespace-nowrap">
-        <span className="block">{paymentMethodLabel(order.paymentMethod)}</span>
-        <span
-          className={cn(
-            "block text-caption",
-            due?.overdue ? "text-warning-fg" : "text-ink-2"
-          )}
-        >
-          {due?.label ??
-            paymentStatusLabel(order.paymentStatus, order.paymentMethod)}
+        <span className={cn("hidden md:max-lg:block", paymentClass)}>
+          {paymentText}
         </span>
+      </TableCell>
+      <TableCell className={cn("md:whitespace-nowrap", NO_ROOM)}>
+        <span className="block">{paymentMethodLabel(order.paymentMethod)}</span>
+        <span className={cn("block", paymentClass)}>{paymentText}</span>
       </TableCell>
       <TableCell>
         <OrderBadges order={order} />
@@ -109,7 +112,7 @@ export function OrderTable({
             <TableHead>{columns.code}</TableHead>
             <TableHead>{columns.customer}</TableHead>
             <TableHead className="text-right">{columns.total}</TableHead>
-            <TableHead>{columns.payment}</TableHead>
+            <TableHead className={NO_ROOM}>{columns.payment}</TableHead>
             <TableHead>{columns.status}</TableHead>
             <TableHead className={cn("text-right", WIDE_ONLY)}>
               {columns.createdAt}

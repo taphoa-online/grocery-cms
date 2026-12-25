@@ -38,7 +38,7 @@ function Row({
         strong ? "text-body-strong text-ink" : "text-body"
       )}
     >
-      <dt className={strong ? undefined : "text-ink-2"}>{label}</dt>
+      <dt className={cn("shrink-0", !strong && "text-ink-2")}>{label}</dt>
       <dd className="min-w-0 text-right wrap-break-word tabular-nums">
         {children}
       </dd>
@@ -54,7 +54,7 @@ export function OrderItemsCard({ order }: { order: AdminOrder }) {
         {order.items.map((item) => (
           <li
             key={item.productId}
-            className="flex items-center gap-3 border-t border-hairline py-3 first:border-t-0 first:pt-0"
+            className="flex items-center gap-x-3 gap-y-1 border-t border-hairline py-3 first:border-t-0 first:pt-0 max-md:flex-wrap"
           >
             <ProductThumb url={item.imageUrl} />
             <div className="min-w-0 flex-1">
@@ -76,7 +76,7 @@ export function OrderItemsCard({ order }: { order: AdminOrder }) {
                 )}
               </p>
             </div>
-            <span className="shrink-0 tabular-nums">
+            <span className="shrink-0 tabular-nums max-md:w-full max-md:text-right">
               {formatVnd(item.lineTotal)}
             </span>
           </li>

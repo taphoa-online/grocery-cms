@@ -516,7 +516,7 @@ Không thêm màu, cỡ chữ hay bo góc mới. Phần không nhắc tới thì
   **không** ghi lên đường dẫn, chỉ giữ trong lịch sử của tab.
 - Không có menu `⋯`: danh sách không cho biết thao tác nào làm được, phải mở chi tiết.
 - Đơn chuyển khoản đang chờ: "Hạn 15:00 26/12/2026"; quá hạn: "Quá hạn, sắp tự huỷ".
-- Dưới 1280px ẩn cột đặt lúc; dưới 768px thành thẻ một cột.
+- Dưới 1280px ẩn cột đặt lúc; dưới 1024px bỏ cột thanh toán, đưa tình trạng trả tiền xuống dưới tổng tiền; dưới 768px thành thẻ một cột.
 
 | Trạng thái đơn | Màu | Thanh toán | Chữ |
 |---|---|---|---|
