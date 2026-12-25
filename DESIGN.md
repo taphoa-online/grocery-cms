@@ -493,6 +493,10 @@ Hộp thoại 400px: "Chỉnh tồn kho" · tên sản phẩm · "Hiện có: 50
 "Xoá sản phẩm Coca-Cola lon 330ml?" · "Xoá vĩnh viễn cùng 3 ảnh, không khôi phục được. Còn 50 lon trong kho." · "Muốn tạm ngừng bán, chọn Ẩn với
 khách." · "Huỷ" (focus) + "Xoá sản phẩm".
 
+Đã có trong đơn hàng (`PRODUCT_IN_USE`): banner danger trong hộp kèm mã tra cứu, khoá nút "Xoá sản phẩm", không "Thử lại", bỏ câu "Muốn tạm
+ngừng bán…". Câu: "Sản phẩm đã có trong đơn hàng nên không xoá được. Muốn ngừng bán, chọn Ẩn với khách."; sản phẩm đang ẩn thì câu sau
+là "Sản phẩm đang ẩn, khách không thấy."
+
 ---
 
 ## Phần 3 — Ánh xạ sang biến CSS của shadcn (`src/index.css`)

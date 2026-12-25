@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
+import { problem } from "@/features/categories/test/render-page"
 import { t } from "@/locales"
 
 import {
@@ -126,4 +127,31 @@ describe("Xoá sản phẩm — US6", () => {
     await screen.findByText(texts.deleted)
     expect(state.deletes).toEqual([5, 5])
   })
+
+  it.each([
+    { visible: true, message: t.products.errors.inUse },
+    { visible: false, message: t.products.errors.inUseHidden },
+  ])(
+    "đã có trong đơn hàng (visible=$visible) → banner, khoá nút xoá, không Thử lại",
+    async ({ visible, message }) => {
+      const { user, dialog, state } = await openDialog(
+        "Coca",
+        [makeProduct({ id: 5, name: "Coca", visible })],
+        { onDelete: () => problem(409, "PRODUCT_IN_USE", "trace-in-use") }
+      )
+      await user.click(confirmButton())
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(dialog).toHaveTextContent("trace-in-use")
+      expect(dialog).not.toHaveTextContent(texts.hideInstead)
+      expect(confirmButton()).toBeDisabled()
+      expect(
+        screen.queryByRole("button", { name: t.common.retry, hidden: true })
+      ).not.toBeInTheDocument()
+      expect(state.deletes).toEqual([5])
+
+      await user.click(screen.getByRole("button", { name: t.common.cancel }))
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+      expect(screen.getByRole("link", { name: "Coca" })).toBeInTheDocument()
+    }
+  )
 })

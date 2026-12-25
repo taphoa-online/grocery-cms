@@ -89,6 +89,8 @@ describe("mapProductError", () => {
     ["NETWORK_ERROR", "update", toast("connection", true), "none"],
     ["TIMEOUT", "stock", toast("connection", true), "none"],
     ["NETWORK_ERROR", "delete", toast("connection", true), "none"],
+    ["PRODUCT_IN_USE", "delete", banner("inUse"), "none"],
+    ["PRODUCT_IN_USE", "update", toast("server", true), "none"],
     ["NETWORK_ERROR", "image-order", toast("connection", true), "none"],
     ["PRODUCT_VERSION_CONFLICT", "update", conflict, "none"],
     ["PRODUCT_VERSION_CONFLICT", "toggle", conflict, "lists"],
@@ -196,6 +198,10 @@ describe("mapProductError", () => {
     expect(
       mapProductError(err("X", { traceId: null }), "delete").decision
     ).toMatchObject({ traceId: null })
+    expect(
+      mapProductError(err("PRODUCT_IN_USE", { traceId: null }), "delete")
+        .decision
+    ).toEqual({ kind: "banner", messageKey: "inUse", traceId: null })
   })
 
   it("mọi khoá câu đều có chữ", () => {

@@ -17,6 +17,7 @@ import type {
 export const PRODUCT_ERROR_CODES = {
   validationFailed: "VALIDATION_FAILED",
   notFound: "PRODUCT_NOT_FOUND",
+  inUse: "PRODUCT_IN_USE",
   categoryNotFound: "PRODUCT_CATEGORY_NOT_FOUND",
   nameDuplicated: "PRODUCT_NAME_DUPLICATED",
   skuDuplicated: "PRODUCT_SKU_DUPLICATED",
@@ -178,6 +179,10 @@ export function mapProductError(
       if (op === "toggle")
         return toast("categoryNotFound", { refetch: "lists" })
       return fallback()
+
+    case PRODUCT_ERROR_CODES.inUse:
+      // Đã có trong đơn hàng: thử lại không bao giờ được, chỉ còn cách ẩn.
+      return op === "delete" ? banner("inUse") : fallback()
 
     case PRODUCT_ERROR_CODES.versionConflict:
       if (op === "update")
