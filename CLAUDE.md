@@ -36,6 +36,7 @@ src/
   features/<f>/   mỗi tính năng: api/ (gọi API + query key), components/, lib/ (hàm pure), pages/,
                   test/ (fixture + render trang + máy chủ MSW giả của tính năng; vd. categories/test/)
     products/     sản phẩm: danh sách, trang tạo / sửa, tồn kho, ảnh
+    orders/       đơn hàng: danh sách, chi tiết, thao tác trên đơn, số đơn chờ ở thanh bên
     auth/         đăng nhập: thêm session/ (store phiên ngoài React, kênh giữa các tab, hook useAuth)
   pages/          trang không thuộc tính năng nào (Tổng quan, 404, trang lỗi)
   lib/            api/ (axios, interceptor, ApiError), env/, utils.ts (cn), money.ts, pagination.ts, asset-url.ts…
@@ -70,6 +71,10 @@ src/
   `productKeys.lists()` và tự ghi chi tiết vào cache (`mergeProduct`), để không tải lại form đang sửa.
 - **Sản phẩm**: thông tin và tồn kho có `version` **riêng**, lưu hai đường khác nhau. Danh sách không trả `description` →
   ẩn/hiện từ danh sách phải đọc chi tiết rồi mới `PUT`, nếu không sẽ xoá mất mô tả.
+- **Đơn hàng**: nút thao tác chỉ theo `allowedActions`, không suy từ `status`. Gặp 409, mất mạng hay 5xx thì đọc lại đơn rồi mới kết luận
+  (`actionOutcome`), không tự gửi lại. Từ khoá tìm đơn có thể là số điện thoại khách: nằm trong `state` của trang, không lên URL.
+- **Gọi API định kỳ**: chỉ chạy khi vừa có thao tác (`shouldPoll`, `authSession.lastInteractionAt`), nếu không thì 401 → tự gia hạn giữ phiên
+  sống mãi, phá quy định hết phiên 30 phút.
 - **Tải ảnh**: từng tệp một theo hàng đợi (`lib/upload-queue.ts`), kiểm loại và 5MB trước khi gửi. Mất phản hồi thì đọc lại
   ảnh rồi mới cho thử lại, không tự gửi lại. Tải ảnh và sắp xếp / gỡ khoá lẫn nhau (máy chủ đòi đủ mọi id khi sắp xếp).
 - **Route**: khai báo ở `src/app/routes.tsx`, đường dẫn ở `paths.ts` (tiếng Anh, không dấu). Import từ
@@ -149,4 +154,6 @@ Phần 3 của `~/.claude/feature-checklist.md`. Mỗi khi review ra lỗi hoặ
 - Tiêu đề và nút, bảng nhiều cột: xem thật ở 375, 768, 1024px với tên dài. Đo `scrollWidth` của trang không thấy phần tử đè nhau
   hay cột bị đẩy vào vùng cuộn.
 - Chờ phần tử trong test tối đa 4 giây (`asyncUtilTimeout`), mỗi test 15 giây: đừng hạ, máy bận sẽ đỏ oan.
+- `<input type="date">` báo cả năm đang gõ dở (`0002-12-25`): giữ chữ trong state riêng, chỉ đưa ra ngoài khi là ngày dùng được.
+- `msw-server.ts` có sẵn handler số đơn chờ (0 đơn) vì thanh bên của mọi trang đều gọi; test cần số khác thì dùng `fakeOrderServer`.
 - Chạy chuỗi kiểm tra bằng `&&`, không dùng `;` — lỗi ở giữa phải dừng trước khi commit.
