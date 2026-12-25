@@ -40,9 +40,15 @@ export const MAIN_CONTENT_ID = "main"
  * Khung trang CMS (DESIGN.md 2.2): thanh bên 240px (dưới 1024px thu thành icon), nội dung căn trái
  * rộng tối đa 1200px, đệm 32px. Mục đang chọn: nền brand-50, chữ brand-800, vạch trái 3px brand-600.
  * `sidebarFooter`: khối cuối thanh bên (khu vực tài khoản, DESIGN.md 2.11) — truyền từ routes để khung trang
- * không phụ thuộc tính năng đăng nhập.
+ * không phụ thuộc tính năng đăng nhập. `navBadges`: phần thêm cuối mục, theo đường dẫn của mục (vd. số đơn chờ).
  */
-export function AppShell({ sidebarFooter }: { sidebarFooter?: ReactNode }) {
+export function AppShell({
+  sidebarFooter,
+  navBadges = {},
+}: {
+  sidebarFooter?: ReactNode
+  navBadges?: Partial<Record<string, ReactNode>>
+}) {
   return (
     <TooltipProvider>
       <div className="flex min-h-svh bg-canvas text-ink">
@@ -66,10 +72,11 @@ export function AppShell({ sidebarFooter }: { sidebarFooter?: ReactNode }) {
                   <NavLink
                     to={to}
                     end={end}
-                    className="flex h-9 items-center gap-3 rounded-md px-3 text-body-strong text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-800 aria-[current=page]:shadow-[inset_3px_0_0_var(--color-brand-600)]"
+                    className="relative flex h-9 items-center gap-3 rounded-md px-3 text-body-strong text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-800 aria-[current=page]:shadow-[inset_3px_0_0_var(--color-brand-600)]"
                   >
                     <Icon className="size-4 shrink-0" aria-hidden />
                     <span className="sr-only lg:not-sr-only">{label}</span>
+                    {navBadges[to]}
                   </NavLink>
                 </li>
               ))}

@@ -210,6 +210,13 @@ export function createAuthSession({
     getAccessToken: (): string | null =>
       state.status === "signed-in" ? state.session.accessToken : null,
 
+    /** Lần thao tác gần nhất trong tab: việc chạy nền phải ngừng khi không còn ai dùng, để phiên tự hết hạn. */
+    lastInteractionAt: (): number | null =>
+      tracker?.lastInteractionAt() ?? null,
+    /** Gọi một lần ở lần thao tác kế tiếp; trả hàm huỷ. */
+    onNextInteraction: (listener: () => void): (() => void) =>
+      tracker?.onNextInteraction(listener) ?? (() => {}),
+
     /**
      * Khôi phục đăng nhập khi mở trang (gọi một lần ngoài React) hoặc khi bấm "Thử lại" ở màn hình không kết
      * nối được. Gọi trùng → dùng chung một request.
