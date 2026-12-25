@@ -613,6 +613,10 @@ export const vi = {
       categoryNotFound:
         "Danh mục của sản phẩm không còn nữa. Mở trang sửa để chọn danh mục khác.",
       notFound: "Sản phẩm này đã bị xoá.",
+      inUse:
+        "Sản phẩm đã có trong đơn hàng nên không xoá được. Muốn ngừng bán, chọn Ẩn với khách.",
+      inUseHidden:
+        "Sản phẩm đã có trong đơn hàng nên không xoá được. Sản phẩm đang ẩn, khách không thấy.",
       orderInvalid:
         "Ảnh vừa thay đổi nên chưa sắp xếp được. Đã tải lại, hãy thử lại.",
       imageNotFound: "Ảnh này đã được gỡ trước đó.",

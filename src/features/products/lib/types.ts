@@ -166,6 +166,7 @@ export type ProductErrorKey =
   | "barcodeDuplicated"
   | "categoryNotFound"
   | "notFound"
+  | "inUse"
   | "orderInvalid"
   | "imageNotFound"
   | "connection"
