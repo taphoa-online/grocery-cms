@@ -3,6 +3,7 @@ import {
   FolderTree,
   LayoutDashboard,
   Package,
+  ShoppingBag,
   type LucideIcon,
 } from "lucide-react"
 import { NavLink, Outlet } from "react-router"
@@ -29,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { to: paths.categories, label: t.nav.categories, icon: FolderTree },
   { to: paths.products, label: t.nav.products, icon: Package },
+  { to: paths.orders, label: t.nav.orders, icon: ShoppingBag },
 ]
 
 /** Vùng nội dung chính: đích của "Bỏ qua tới nội dung" và nơi nhận focus khi phần tử đang focus biến mất. */
