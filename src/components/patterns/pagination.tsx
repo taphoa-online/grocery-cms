@@ -19,11 +19,14 @@ export function Pagination({
   page,
   totalPages,
   linkTo,
+  linkState,
   onNavigate,
 }: {
   page: number
   totalPages: number
   linkTo: (page: number) => To
+  /** Gắn vào mọi link (vd. từ khoá tìm không ghi lên đường dẫn). */
+  linkState?: unknown
   /** Chạy khi bấm sang trang khác (vd. cuộn về đầu danh sách). */
   onNavigate?: () => void
 }) {
@@ -46,7 +49,12 @@ export function Pagination({
         {content}
       </span>
     ) : (
-      <Link to={linkTo(target)} onClick={onNavigate} className={itemClass}>
+      <Link
+        to={linkTo(target)}
+        state={linkState}
+        onClick={onNavigate}
+        className={itemClass}
+      >
         {content}
       </Link>
     )
@@ -61,6 +69,7 @@ export function Pagination({
             {typeof item === "number" ? (
               <Link
                 to={linkTo(item)}
+                state={linkState}
                 onClick={onNavigate}
                 aria-label={t.common.pagination.page(item)}
                 aria-current={item === page ? "page" : undefined}

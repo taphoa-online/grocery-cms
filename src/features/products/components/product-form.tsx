@@ -7,10 +7,11 @@ import {
   type ReactNode,
 } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { ChevronLeftIcon, Loader2Icon } from "lucide-react"
+import { Loader2Icon } from "lucide-react"
 import { Link, type To } from "react-router"
 
 import { PageHeader } from "@/components/layout/page-header"
+import { BackLink } from "@/components/patterns/back-link"
 import { Card } from "@/components/patterns/card"
 import { InlineBanner } from "@/components/patterns/inline-banner"
 import { notify } from "@/components/patterns/notify"
@@ -64,15 +65,7 @@ const FIELD_ORDER: ProductFormField[] = [
 ]
 
 export function BackToList({ to }: { to: To }) {
-  return (
-    <Link
-      to={to}
-      className="mb-2 inline-flex min-h-8 items-center gap-1 rounded-sm text-body text-ink-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
-    >
-      <ChevronLeftIcon aria-hidden className="size-4" />
-      {t.products.backToList}
-    </Link>
-  )
+  return <BackLink to={to}>{t.products.backToList}</BackLink>
 }
 
 /**

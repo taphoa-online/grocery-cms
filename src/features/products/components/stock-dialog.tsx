@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
 
+import { Field } from "@/components/patterns/field"
 import { InlineBanner } from "@/components/patterns/inline-banner"
 import { notify } from "@/components/patterns/notify"
 import { Button } from "@/components/ui/button"
@@ -26,7 +27,6 @@ import { productFieldErrorText } from "../lib/field-error-text"
 import { PRODUCT_ERROR_CODES } from "../lib/product-errors"
 import { buildStockBody, validateStock } from "../lib/stock-form"
 import type { ProductFieldError, ProductListItem } from "../lib/types"
-import { Field } from "./product-form-fields"
 
 /**
  * nhập → (xung đột → đang đọc số mới → `changed`: chờ bấm lưu lần nữa | `readFailed`: khoá lưu, "Thử lại" việc đọc).

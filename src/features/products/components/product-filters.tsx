@@ -1,77 +1,13 @@
-import { useEffect, useEffectEvent, useId, useState } from "react"
-import { SearchIcon } from "lucide-react"
+import { useId } from "react"
 
+import { SearchBox } from "@/components/patterns/search-box"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { t } from "@/locales"
 
-import { QUERY_MAX } from "../lib/limits"
 import type { CategoryOption } from "../lib/product-display"
-import { hasActiveFilters, normalizeQuery } from "../lib/product-list-params"
+import { hasActiveFilters } from "../lib/product-list-params"
 import type { ListParams, StatusFilter } from "../lib/types"
-
-export const SEARCH_DELAY_MS = 300
-
-/**
- * Ô tìm: giữ chữ đang gõ riêng, báo ra ngoài sau 300ms ngừng gõ hoặc khi bấm Enter. Từ khoá trên đường dẫn đổi
- * từ nơi khác (nút quay lại, link) thì ô theo; đổi do chính ô này gửi thì giữ nguyên chữ đang gõ tiếp.
- */
-function SearchBox({
-  value,
-  onSearch,
-}: {
-  value: string
-  onSearch: (q: string) => void
-}) {
-  const [text, setText] = useState(value)
-  const [seen, setSeen] = useState(value)
-  const [sent, setSent] = useState(value)
-  if (value !== seen) {
-    setSeen(value)
-    if (value !== sent) {
-      setText(value)
-      setSent(value)
-    }
-  }
-
-  const send = () => {
-    const q = normalizeQuery(text)
-    if (q === sent) return
-    setSent(q)
-    onSearch(q)
-  }
-  const sendLatest = useEffectEvent(send)
-  useEffect(() => {
-    const timer = setTimeout(() => sendLatest(), SEARCH_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [text])
-
-  return (
-    <form
-      role="search"
-      className="relative min-w-0 md:w-80"
-      onSubmit={(event) => {
-        event.preventDefault()
-        send()
-      }}
-    >
-      <SearchIcon
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2"
-      />
-      <Input
-        type="search"
-        aria-label={t.products.filters.search}
-        placeholder={t.products.filters.search}
-        maxLength={QUERY_MAX}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        className="pl-9"
-      />
-    </form>
-  )
-}
 
 /** Danh mục cho ô lọc: đang tải / lỗi thì khoá ô kèm lý do, danh sách sản phẩm vẫn dùng được. */
 export type CategoryFilterState =
@@ -114,6 +50,7 @@ export function ProductFilters({
     <div className="mb-4 flex flex-col gap-2">
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
         <SearchBox
+          label={texts.search}
           value={params.q}
           onSearch={(q) => onChange({ q }, { replace: true })}
         />

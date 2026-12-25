@@ -1,6 +1,10 @@
-import { normalizeText } from "@/lib/text"
+import {
+  normalizeQuery,
+  PAGE_SIZE,
+  parsePage,
+  parsePositiveInt,
+} from "@/lib/list-params"
 
-import { PAGE_MAX, PAGE_SIZE, QUERY_MAX } from "./limits"
 import type { ListParams, ProductListQuery, StatusFilter } from "./types"
 
 export const DEFAULT_LIST_PARAMS: ListParams = {
@@ -12,28 +16,13 @@ export const DEFAULT_LIST_PARAMS: ListParams = {
 
 const STATUSES: readonly StatusFilter[] = ["all", "visible", "hidden"]
 
-/** Số nguyên dương viết thường ("12"); "0", "-1", "1.5", "1e3", "abc" → `null`. */
-export function parsePositiveInt(
-  raw: string | null | undefined
-): number | null {
-  if (!raw || !/^[1-9]\d*$/.test(raw)) return null
-  const value = Number(raw)
-  return Number.isSafeInteger(value) ? value : null
-}
-
-/** Từ khoá như backend nhận: gộp khoảng trắng, tối đa 100 ký tự. */
-export function normalizeQuery(raw: string | null | undefined): string {
-  return normalizeText(raw).slice(0, QUERY_MAX).trim()
-}
-
 /** Đường dẫn → tham số. Giá trị sai thì dùng mặc định, không báo lỗi. */
 export function parseListParams(search: URLSearchParams): ListParams {
-  const page = parsePositiveInt(search.get("page"))
   return {
     q: normalizeQuery(search.get("q")),
     categoryId: parsePositiveInt(search.get("category")),
     status: STATUSES.find((s) => s === search.get("status")) ?? "all",
-    page: page !== null && page <= PAGE_MAX ? page : 1,
+    page: parsePage(search.get("page")),
   }
 }
 
@@ -77,11 +66,6 @@ export function hasActiveFilters(params: ListParams): boolean {
   return (
     params.q !== "" || params.categoryId !== null || params.status !== "all"
   )
-}
-
-/** Trang nằm trong phạm vi còn dữ liệu; danh sách rỗng → 1. */
-export function clampPage(page: number, totalPages: number): number {
-  return Math.min(Math.max(page, 1), Math.max(totalPages, 1))
 }
 
 /**

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { useCategoryTree } from "@/features/categories/api/use-category-tree"
 import { isApiError } from "@/lib/api/api-error"
 import { toApiErrorLike } from "@/lib/api/to-api-error"
+import { clampPage, pageRange } from "@/lib/list-params"
 import { formatNumber } from "@/lib/money"
 import { t } from "@/locales"
 
@@ -29,15 +30,10 @@ import { ProductRowMenu } from "../components/product-row-menu"
 import { ProductTable } from "../components/product-table"
 import { ProductTableSkeleton } from "../components/product-table-skeleton"
 import { StockDialog } from "../components/stock-dialog"
-import {
-  buildCategoryIndex,
-  categoryOptions,
-  pageRange,
-} from "../lib/product-display"
+import { buildCategoryIndex, categoryOptions } from "../lib/product-display"
 import { mapProductError } from "../lib/product-errors"
 import {
   changeFilters,
-  clampPage,
   DEFAULT_LIST_PARAMS,
   hasActiveFilters,
   parseListParams,
