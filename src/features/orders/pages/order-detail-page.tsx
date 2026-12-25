@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Link, useLocation, useParams } from "react-router"
 
 import { paths } from "@/app/paths"
@@ -17,6 +17,7 @@ import { t } from "@/locales"
 import { NotFoundPage } from "@/pages/not-found-page"
 
 import { useOrder } from "../api/use-order"
+import { OrderActionDialog } from "../components/order-action-dialog"
 import { OrderBadges } from "../components/order-badges"
 import {
   OrderHistoryCard,
@@ -24,8 +25,10 @@ import {
   OrderPaymentCard,
   OrderRecipientCard,
 } from "../components/order-detail-cards"
+import { orderActionButtons } from "../lib/order-actions"
 import { mapOrderError } from "../lib/order-errors"
 import { readOrderListState } from "../lib/order-list-params"
+import type { OrderAction } from "../lib/types"
 
 /** Trang /orders/:orderId (DESIGN.md 2.13). */
 export function OrderDetailPage() {
@@ -41,6 +44,8 @@ function OrderDetail({ id }: { id: number }) {
     state: { q },
   }
   const { data: order, error, errorUpdatedAt, refetch } = useOrder(id)
+  const [isGone, setIsGone] = useState(false)
+  const [action, setAction] = useState<OrderAction | null>(null)
   const decision = error ? mapOrderError(toApiErrorLike(error), "load") : null
 
   // Tải lại nền lỗi nhưng còn đơn đang xem: giữ nguyên, báo bằng toast.
@@ -51,7 +56,7 @@ function OrderDetail({ id }: { id: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [errorUpdatedAt])
 
-  if (decision?.kind === "gone")
+  if (isGone || decision?.kind === "gone")
     return (
       <>
         <PageHeader title={t.orders.gone.title} />
@@ -117,6 +122,15 @@ function OrderDetail({ id }: { id: number }) {
             )}
           </span>
         }
+        actions={orderActionButtons(order.allowedActions).map((button) => (
+          <Button
+            key={button.action}
+            variant={button.variant}
+            onClick={() => setAction(button.action)}
+          >
+            {t.orders.actions[button.action].button}
+          </Button>
+        ))}
       />
       {order.needsRefund && (
         <InlineBanner
@@ -137,6 +151,14 @@ function OrderDetail({ id }: { id: number }) {
           <OrderPaymentCard order={order} now={now} />
         </div>
       </div>
+      {action && (
+        <OrderActionDialog
+          action={action}
+          order={order}
+          onClose={() => setAction(null)}
+          onGone={() => setIsGone(true)}
+        />
+      )}
     </>
   )
 }
